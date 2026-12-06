@@ -47,12 +47,12 @@ export function markApplied(app, today) {
 }
 
 // A status chosen by the user in the tracker.
-// Interview, Rejected, Offer and Withdrawn are things only the user can
-// know, so the automatic rule must leave them alone from now on.
+// Passed sift, Interview, Rejected, Offer and Withdrawn are things only the
+// user can know, so the automatic rule must leave them alone from now on.
 // Choosing Draft, Waiting or Closed hands control back to the app, for
 // example to undo a mistaken change.
 export function applyUserStatus(app, status) {
   const next = { ...app, status, statusSetBy: USER_STATUSES.includes(status) ? 'user' : 'app' };
-  if (status === 'Interview' || status === 'Offer') next.passedSift = 'Yes';
+  if (['Passed sift', 'Interview', 'Offer'].includes(status)) next.passedSift = 'Yes';
   return next;
 }

@@ -74,6 +74,16 @@ test('user chooses Interview: set by user, passed sift Yes', () => {
   assertEqual([next.statusSetBy, next.passedSift], ['user', 'Yes']);
 });
 
+test('user chooses Passed sift: set by user, passed sift Yes', () => {
+  const next = applyUserStatus(waiting('2026-12-01'), 'Passed sift');
+  assertEqual([next.status, next.statusSetBy, next.passedSift], ['Passed sift', 'user', 'Yes']);
+});
+
+test('Passed sift is never closed automatically', () => {
+  const sifted = applyUserStatus(waiting('2026-11-01'), 'Passed sift');
+  assertEqual(applyStatusRules([sifted], '2026-12-04', 14).length, 0);
+});
+
 test('user chooses Rejected: passed sift left alone', () => {
   const next = applyUserStatus(waiting('2026-12-01', { passedSift: '' }), 'Rejected');
   assertEqual([next.statusSetBy, next.passedSift], ['user', '']);

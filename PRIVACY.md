@@ -12,8 +12,6 @@ Everything is stored in your own browser, in IndexedDB, for the web address you 
 
 Nobody else can see this data, including the app's author. It stays until you delete it (by clearing this site's data in your browser) or the browser deletes it (for example, Safari after 7 days without a visit).
 
-**Demo mode** uses a separate, fictional data set in its own database. It is deleted when you exit the demo, or the next time you open the app normally.
-
 ## What is sent to Anthropic, and when
 
 Only when you press a button that asks Claude to do something:
@@ -28,15 +26,30 @@ Your contact details (the "Contact details" profile field) are never sent: the a
 
 Requests go directly from your browser to `api.anthropic.com` using your own API key. Anthropic's handling of API data is described in its [privacy policy](https://www.anthropic.com/legal/privacy) and [commercial terms](https://www.anthropic.com/legal/commercial-terms).
 
-In demo mode and mock mode, nothing is sent anywhere.
+In mock mode, nothing is sent to Anthropic.
+
+## Visit counting
+
+To see whether anyone uses the app, each page load is counted with [GoatCounter](https://www.goatcounter.com), a privacy-friendly, open-source visit counter. It works by loading a tiny invisible image, not a script.
+
+That image request tells GoatCounter:
+
+- that the app was opened, and the site address it was opened from;
+- what every web request carries: your IP address, browser type and language.
+
+GoatCounter does not store your IP address, sets no cookies, and does not track you across sites or visits. See [GoatCounter's privacy policy](https://www.goatcounter.com/help/privacy).
+
+It never receives your profile, applications, settings or API key. Browsers never send the part of the address after the `#`, so it cannot see which page of the app you are on or which application you have open.
+
+To opt out, block `goatcounter.com` with a content blocker. The app works the same without it.
 
 ## What is never collected
 
-- No analytics, tracking, cookies or advertising.
+- No cookies, advertising or cross-site tracking.
 - No third-party scripts or widgets. Fonts are served from this site.
-- No data is sent to the app's author or any server other than Anthropic's API.
+- Nothing you enter is sent to the app's author, GoatCounter or any server other than Anthropic's API.
 
-A Content Security Policy in the page enforces this: the browser will only load the app's own files and will only connect to `api.anthropic.com`.
+A Content Security Policy in the page enforces this: the browser will only run and load the app's own files, will only show outside images from GoatCounter, and will only send data to `api.anthropic.com`.
 
 ## Your API key
 

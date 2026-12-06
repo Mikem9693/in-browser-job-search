@@ -146,7 +146,7 @@ function buildDetailForm(app) {
     formField('app-link', 'Link to the advert', input('link', app.link, 'url')),
     el('div', { className: 'field-pair' },
       formField('app-status', 'Status', select('status', statusOptions(), app.status),
-        'Interview, Rejected, Offer and Withdrawn stop automatic changes.'),
+        'Passed sift, Interview, Rejected, Offer and Withdrawn stop automatic changes.'),
       formField('app-sift', 'Passed the sift', select('passedSift', siftOptions, app.passedSift))),
     el('div', { className: 'field-pair' },
       formField('app-applied', 'Applied on', input('appliedAt', app.appliedAt, 'date')),

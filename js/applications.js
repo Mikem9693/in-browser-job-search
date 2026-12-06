@@ -4,11 +4,13 @@
 
 import { getAll, getItem, putItem, deleteItem } from './db.js';
 
-export const STATUSES = ['Draft', 'Waiting', 'Closed', 'Interview', 'Rejected', 'Offer', 'Withdrawn'];
+// New statuses go in the list only: never rename one, because saved records
+// and backup files store the name itself.
+export const STATUSES = ['Draft', 'Waiting', 'Closed', 'Passed sift', 'Interview', 'Rejected', 'Offer', 'Withdrawn'];
 
 // Statuses only a person can know about. Choosing one marks the record as
 // set by the user, so the automatic rules leave it alone.
-export const USER_STATUSES = ['Interview', 'Rejected', 'Offer', 'Withdrawn'];
+export const USER_STATUSES = ['Passed sift', 'Interview', 'Rejected', 'Offer', 'Withdrawn'];
 
 function blankRecord() {
   return {

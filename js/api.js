@@ -7,7 +7,6 @@
 
 import { loadSettings } from './settings.js';
 import { MOCK_RESPONSES } from './mock-data.js';
-import { isDemo } from './db.js';
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const API_VERSION = '2023-06-01';
@@ -98,11 +97,6 @@ async function send(apiKey, body) {
 export async function callClaude({
   model, system, messages, maxTokens, purpose, outputSchema, allowMock = true,
 }) {
-  // Demo mode never calls the network, whatever the settings say.
-  if (isDemo()) {
-    if (!allowMock) throw new FriendlyError('Demo mode uses sample answers and never calls Claude. Exit the demo to test your own key.', 'demo');
-    return mockReply(purpose);
-  }
   const settings = await loadSettings();
   if (allowMock && settings.mockMode) return mockReply(purpose);
   if (!settings.apiKey) {

@@ -1,15 +1,14 @@
 // app.js: the starting point. Sets up navigation, each view and storage.
 
-import { initProfile, getSavedProfile } from './profile.js';
-import { prepareStorage, initDemo, updateDemoOffer } from './demo.js';
+import { initProfile } from './profile.js';
 import { initSettings } from './settings.js';
 import { initNewJob, showNewJob } from './newjob.js';
 import { initDocuments, showDocuments, flushDocumentSave } from './documents.js';
 import { initTracker, showTracker, runStatusRules } from './tracker.js';
 import { initBackup, refreshBackupReminder } from './backup.js';
-import { requestPersistence, isDemo } from './db.js';
+import { requestPersistence } from './db.js';
 
-const VIEWS = ['profile', 'new-job', 'documents', 'tracker', 'settings'];
+const VIEWS = ['profile', 'new-job', 'documents', 'tracker', 'settings', 'help'];
 const DEFAULT_VIEW = 'profile';
 
 // Views that need to refresh each time they are shown, because another
@@ -63,10 +62,6 @@ async function showStorageStatus() {
     denied: 'Storage: this browser may clear your data if space runs low. Export a backup regularly.',
     unsupported: 'Storage: this browser cannot protect your data from clean-up. Export a backup regularly.',
   };
-  if (isDemo()) {
-    document.getElementById('storage-status').textContent = 'Demo mode: this sample data is kept apart from your own and deleted when you exit.';
-    return;
-  }
   try {
     const result = await requestPersistence();
     document.getElementById('storage-status').textContent = messages[result];
@@ -76,12 +71,6 @@ async function showStorageStatus() {
 }
 
 async function start() {
-  try {
-    await prepareStorage();
-  } catch (error) {
-    console.error(error);
-  }
-  initDemo();
   initDocuments();
   initTracker();
   initBackup();
@@ -94,9 +83,6 @@ async function start() {
   });
   showViewFromHash();
   showStorageStatus();
-  getSavedProfile()
-    .then((profile) => updateDemoOffer(Boolean((profile.name || '').trim())))
-    .catch(console.error);
 }
 
 start();

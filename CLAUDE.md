@@ -24,7 +24,8 @@ The owner, Mike, is learning to code through this project. Helping him understan
 - `js/db.js` is the only file that touches IndexedDB. `js/api.js` is the only file that calls the network.
 - **Never use `innerHTML` (or similar) with user text or AI output.** Use `textContent`, `.value` and `createElement`. The same storage holds the API key, so injected code must have no way in.
 - Never log the API key, request headers or full request bodies.
-- No third-party scripts, analytics or widgets. The only network destination is `api.anthropic.com`. Fonts are self-hosted in `fonts/`.
+- No third-party scripts, analytics or widgets. The only network destination for user data is `api.anthropic.com`. Fonts are self-hosted in `fonts/`.
+- One agreed exception: the GoatCounter visit-count pixel at the end of `index.html` (an `<img>`, never a script), allowed in the CSP's `img-src` only. Keep it a pixel, never add GoatCounter's `count.js`, and never put anything from the app (view, job, profile) in its URL. `PRIVACY.md` describes it; update both together.
 - Never rename an existing `PROFILE_FIELDS` id or object store; change the structure only through `DB_VERSION` and `onupgradeneeded`.
 - Keep functions small and files focused. Comments explain *why*, not what.
 - Accessibility: every control has a label, everything works by keyboard, status messages use `role="status"`.
@@ -45,6 +46,6 @@ The owner, Mike, is learning to code through this project. Helping him understan
 
 ## Never
 
-- Put real personal data (Mike's CV, key or applications) in the repository, tests or mock data. Use the fictional demo profile.
+- Put real personal data (Mike's CV, key or applications) in the repository, tests or mock data. Use fictional data, like the sample answers in `js/mock-data.js`.
 - Submit applications on the user's behalf.
-- Add features that send data anywhere other than the Claude API.
+- Add features that send user data anywhere other than the Claude API.

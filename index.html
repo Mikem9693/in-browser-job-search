@@ -2,10 +2,12 @@
 <html lang="en-GB">
 <head>
   <meta charset="utf-8">
-  <!-- Content Security Policy: scripts, styles, fonts and images only from
-       this site, and network requests only to the Claude API. If injected
-       code ever ran, it could not load anything else or send the key anywhere. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <!-- Content Security Policy: scripts, styles and fonts only from this site,
+       and network requests only to the Claude API. If injected code ever ran,
+       it could not load anything else or send the key anywhere. The one
+       outside image allowed is the GoatCounter visit pixel: an image cannot
+       run code, so it cannot reach the key. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://YOURCODE.goatcounter.com; connect-src https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>In-browser job search | Mike Morris</title>
   <meta name="description" content="Score jobs against your profile, tailor CVs and cover letters, and track every application. Runs entirely in your browser.">
@@ -18,18 +20,13 @@
   <header class="site-header">
     <a class="brand" href="#profile">In-browser job search</a>
     <nav class="site-nav" aria-label="Main">
+      <a href="#help" data-view="help">How to use</a>
       <a href="#profile" data-view="profile">Profile</a>
       <a href="#new-job" data-view="new-job">New job</a>
       <a href="#tracker" data-view="tracker">Tracker</a>
       <a href="#settings" data-view="settings">Settings</a>
     </nav>
   </header>
-
-  <!-- Demo mode: milestone 6 -->
-  <div id="demo-banner" class="demo-banner" role="region" aria-label="Demo mode" hidden>
-    <p><strong>Demo mode.</strong> You are looking at a fictional profile and sample answers. Nothing here is sent to Claude, and it is all deleted when you exit.</p>
-    <button type="button" id="exit-demo">Exit demo</button>
-  </div>
 
   <main>
     <!-- Backup reminder: milestone 5 -->
@@ -43,10 +40,6 @@
     <section class="view" id="view-profile" data-view="profile" hidden>
       <p class="label">Step 1 · Your details</p>
       <h1>Your profile</h1>
-      <div id="demo-offer" class="callout demo-offer" hidden>
-        <p>Just looking? Try every feature with a fictional profile and sample answers. No API key needed, and nothing is kept.</p>
-        <button type="button" data-start-demo>Try with demo data</button>
-      </div>
 
       <p class="intro">Everything the app knows about you. Claude only uses what is written here, so more detail gives more accurate scores and better tailored CVs. You can fill it in over several visits.</p>
 
@@ -190,6 +183,24 @@
           </table>
         </div>
         <p id="tracker-empty" class="callout"></p>
+
+        <section class="tracker-import" aria-labelledby="tracker-import-heading" data-import>
+          <h2 id="tracker-import-heading">Backup</h2>
+          <div class="backup-columns">
+            <div>
+              <h3>Export</h3>
+              <p class="hint" id="hint-tracker-export">Download everything to a file. Your API key is left out; to include it, export from Settings.</p>
+              <button type="button" id="tracker-export" aria-describedby="hint-tracker-export">Export backup</button>
+            </div>
+            <div class="field">
+              <h3><label for="tracker-import-file">Import</label></h3>
+              <p class="hint" id="hint-tracker-import-file">Replaces your profile, applications and settings. You will see what the file contains first.</p>
+              <input type="file" id="tracker-import-file" data-import-file accept=".json,application/json" aria-describedby="hint-tracker-import-file">
+            </div>
+          </div>
+          <div data-import-preview></div>
+          <p class="save-status" data-import-status role="status" aria-live="polite"></p>
+        </section>
       </div>
       <div id="tracker-detail" hidden></div>
       <div id="tracker-new" hidden></div>
@@ -268,21 +279,123 @@
         <button type="button" id="export-button">Export backup</button>
 
         <h3>Import</h3>
-        <div class="field">
-          <label for="import-file">Backup file</label>
-          <p class="hint" id="hint-import-file">Choose a backup made with Export. You will see what it contains before anything changes.</p>
-          <input type="file" id="import-file" accept=".json,application/json" aria-describedby="hint-import-file">
+        <!-- An import panel: js/backup.js wires up every [data-import]. -->
+        <div data-import>
+          <div class="field">
+            <label for="import-file">Backup file</label>
+            <p class="hint" id="hint-import-file">Choose a backup made with Export. You will see what it contains before anything changes.</p>
+            <input type="file" id="import-file" data-import-file accept=".json,application/json" aria-describedby="hint-import-file">
+          </div>
+          <div data-import-preview></div>
+          <p id="backup-status" class="save-status" data-import-status role="status" aria-live="polite"></p>
         </div>
-        <div id="import-preview"></div>
-        <p id="backup-status" class="save-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+
+    <!-- How to use: static guide. Button names and defaults here must match
+         the rest of the app, so update both together. -->
+    <section class="view guide" id="view-help" data-view="help" hidden>
+      <p class="label">Guide</p>
+      <h1>How to use</h1>
+      <p class="intro">Five steps from your first visit to your first offer. Everything stays in this browser, so you can stop and come back at any time.</p>
+
+      <section class="narrow" aria-labelledby="help-start">
+        <h2 id="help-start">Before you start</h2>
+        <p>Just looking? In <a href="#settings">Settings</a>, open <strong>Advanced</strong> and tick <strong>Mock mode</strong>. The app then uses sample answers instead of calling Claude, so you can try every step with no API key and no cost.</p>
+        <p>To use it for real, you need an Anthropic API key:</p>
+        <ol>
+          <li>Create a key in the <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Anthropic Console</a> and add some credit.</li>
+          <li>Set a monthly spending limit under <a href="https://console.anthropic.com/settings/limits" target="_blank" rel="noopener noreferrer">Limits</a>, so costs can never surprise you.</li>
+          <li>In <a href="#settings">Settings</a>, paste the key and choose <strong>Test key</strong>.</li>
+        </ol>
+        <p class="callout">API use is billed separately from a Claude Pro or Max subscription. Scoring a job costs very little; writing a CV or letter costs more.</p>
+      </section>
+
+      <section class="narrow" aria-labelledby="help-profile">
+        <h2 id="help-profile">1. Fill in your profile</h2>
+        <p>Claude only knows what is in your <a href="#profile">profile</a>, so the more detail you give, the better your scores and documents.</p>
+        <ul>
+          <li><strong>Full name</strong> and <strong>Master CV</strong> are required. Paste your whole CV as text: the app chooses what to use for each role.</li>
+          <li><strong>Achievements</strong> with figures, such as "Cut reporting time by 40%", make tailored CVs much stronger.</li>
+          <li><strong>Deal-breakers</strong> count heavily against a role, and <strong>Strengths to weight</strong> count in its favour.</li>
+          <li><strong>Contact details</strong> are never sent to Claude. The app adds them to your printed documents itself.</li>
+        </ul>
+        <p>Choose <strong>Save profile</strong> when you are done. The completeness meter shows which sections would help most.</p>
+      </section>
+
+      <section class="narrow" aria-labelledby="help-score">
+        <h2 id="help-score">2. Score a job</h2>
+        <ol>
+          <li>Open <a href="#new-job">New job</a> and paste the whole advert, including the requirements.</li>
+          <li>Choose <strong>Score this role</strong>. It usually takes a few seconds.</li>
+          <li>Read the score from 0 to 100, the summary, where you match and where the gaps are. Correct the company or job title if Claude got them wrong.</li>
+        </ol>
+        <p>Roles below your <strong>Score threshold</strong> (55 as default) show only the score and summary, because they are probably not worth applying for. Choose <strong>Clear</strong> to move on to the next one.</p>
+      </section>
+
+      <section class="narrow" aria-labelledby="help-documents">
+        <h2 id="help-documents">3. Create your CV and cover letter</h2>
+        <ol>
+          <li>After scoring, choose <strong>Create CV and letter</strong>, <strong>CV only</strong> or <strong>Cover letter only</strong>. Each document can take up to a minute.</li>
+          <li>Edit the document. The preview updates as you type and tells you whether it fits on the page: two pages for a CV, one for a letter.</li>
+          <li>Check every line is true. Claude works only from your profile, but it can still make mistakes.</li>
+          <li>Choose <strong>Approve</strong>, then <strong>Save as PDF</strong>. In the print window, choose "Save as PDF" as the destination.</li>
+        </ol>
+        <p>Rewrite the cover letter in your own voice. The notes beside it suggest what to cover, and are not included in the PDF. Any edit after approving removes the approval, so approve again before saving.</p>
+      </section>
+
+      <section class="narrow" aria-labelledby="help-apply">
+        <h2 id="help-apply">4. Apply and mark it</h2>
+        <p>Send the application yourself: the app never applies on your behalf. Then open it in the <a href="#tracker">Tracker</a> and choose <strong>Mark as applied</strong>. Its status changes from Draft to Waiting, and the days since you applied start counting.</p>
+        <p>Applied somewhere without using the app? Choose <strong>Add application manually</strong> in the Tracker.</p>
+      </section>
+
+      <section class="narrow" aria-labelledby="help-track">
+        <h2 id="help-track">5. Track and learn</h2>
+        <p>Open an application in the <a href="#tracker">Tracker</a> to update its status and add notes. What each status means:</p>
+        <ul>
+          <li><strong>Draft:</strong> documents made, not yet sent.</li>
+          <li><strong>Waiting:</strong> sent, no reply yet.</li>
+          <li><strong>Closed:</strong> no reply after the number of days in Settings (14 unless you change it). The app does this for you.</li>
+          <li><strong>Passed sift:</strong> they want to take you further, for example a phone screen or a request for more information.</li>
+          <li><strong>Passed sift</strong>, <strong>Interview</strong>, <strong>Rejected</strong>, <strong>Offer</strong> and <strong>Withdrawn:</strong> set these yourself. Once you do, the app stops changing the status automatically.</li>
+        </ul>
+        <p>Once you have applied for something, <strong>How it is going</strong> appears at the top of the Tracker. It shows how many applications reach interview and offer, and whether higher scores lead to more interviews. Score bands with fewer than 5 applications are too small to judge, so do not read much into them yet.</p>
+      </section>
+
+      <section class="narrow" aria-labelledby="help-backup">
+        <h2 id="help-backup">Keep your data safe</h2>
+        <p>Your data lives only in this browser. Clearing site data or resetting the browser deletes it, and there is no copy anywhere else.</p>
+        <ul>
+          <li>In <a href="#settings">Settings</a>, choose <strong>Export backup</strong> regularly and keep the file somewhere safe. The app reminds you when one is due.</li>
+          <li>Safari deletes a site's data after 7 days without a visit. If you use Safari, export at least weekly.</li>
+          <li>To move to another browser or computer, export on one and use <strong>Import</strong> on the other. Import is in Settings and at the bottom of the Tracker.</li>
+          <li>Your API key is left out of backups unless you tick <strong>Include my API key</strong>. Anyone with a file that includes it can spend your credit.</li>
+        </ul>
+      </section>
+
+      <section class="narrow" aria-labelledby="help-problems">
+        <h2 id="help-problems">If something goes wrong</h2>
+        <ul>
+          <li><strong>"Your API key was rejected":</strong> check the key in Settings. It should start with "sk-ant-".</li>
+          <li><strong>A message that mentions credit:</strong> add credit or raise your limit in the Anthropic Console.</li>
+          <li><strong>"Too many requests" or "Claude is busy":</strong> wait a minute or two, then try again.</li>
+          <li><strong>The score button is greyed out:</strong> the message above it says what is missing, usually your name, Master CV or API key.</li>
+          <li><strong>The CV is too long:</strong> remove older roles or weaker bullets in the editor until the preview says it fits.</li>
+        </ul>
+        <p>For what is stored and sent, read the <a href="https://github.com/mikem9693/in-browser-job-search/blob/main/PRIVACY.md">privacy notes</a>.</p>
       </section>
     </section>
   </main>
 
   <footer class="site-footer">
-    <p>Your data stays in this browser. Nothing is sent anywhere until you ask Claude to score or write something. <a href="https://github.com/mikem9693/in-browser-job-search/blob/main/PRIVACY.md">Privacy</a></p>
+    <p>Your data stays in this browser. Nothing you enter is sent anywhere until you ask Claude to score or write something. Visits are counted anonymously. <a href="https://github.com/mikem9693/in-browser-job-search/blob/main/PRIVACY.md">Privacy</a></p>
     <p id="storage-status"></p>
     <p>Built by <a href="https://mikem9693.github.io/">Mike Morris</a></p>
   </footer>
+  <!-- Anonymous visit count (see PRIVACY.md). A plain image, not a script, so
+       no outside code runs on this page. Browsers never send the part of the
+       address after #, so it cannot reveal which view or application is open. -->
+  <img src="https://YOURCODE.goatcounter.com/count?p=/in-browser-job-search/" alt="" width="1" height="1" hidden>
 </body>
 </html>

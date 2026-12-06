@@ -2,7 +2,7 @@
 
 Score jobs against your profile, tailor CVs and cover letters, and track every application. Runs entirely in your browser: no server, no account, and your data stays on your machine.
 
-**Try it:** https://mikem9693.github.io/in-browser-job-search/ (choose **Try with demo data** to look around without an API key).
+**Try it:** https://mikem9693.github.io/in-browser-job-search/ (to look around without an API key, turn on **Mock mode** under Settings > Advanced).
 
 ## What it does
 
@@ -12,6 +12,8 @@ Score jobs against your profile, tailor CVs and cover letters, and track every a
 4. **Track.** Every application in one list. Waiting applications close automatically after a set number of days with no reply.
 5. **Learn.** See your funnel from application to offer, and whether higher scores lead to more interviews.
 
+The **How to use** page in the app walks through each step.
+
 ## Who it is for
 
 Anyone applying for several roles who wants honest scoring and tailored documents without handing their CV to another online service.
@@ -20,8 +22,9 @@ Anyone applying for several roles who wants honest scoring and tailored document
 
 - Everything is stored in your browser (IndexedDB). There is no server and no account.
 - Nothing is sent anywhere until you ask Claude to score or write something. Then your profile and the job description go to Anthropic's API, and nowhere else.
-- The page is locked down with a Content Security Policy: it can only load its own files and can only connect to `api.anthropic.com`.
-- No analytics, tracking or third-party scripts. Fonts are served from this site.
+- The page is locked down with a Content Security Policy: it can only run its own code and can only send data to `api.anthropic.com`.
+- Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com), using an image rather than a script. No cookies, and it never sees anything you enter.
+- No third-party scripts or tracking. Fonts are served from this site.
 
 See [PRIVACY.md](PRIVACY.md) for the details.
 
@@ -44,6 +47,8 @@ You pay Anthropic directly for what you use. Scoring uses a small, low-cost mode
 
 ## Run it locally
 
+Download the code with `git clone https://github.com/mikem9693/in-browser-job-search.git`, or use **Code > Download ZIP** on GitHub.
+
 The app uses JavaScript modules, which browsers only load from a web address, not from a file opened directly. Serve the folder with a local web server:
 
 - **VSCodium or VS Code:** install a live server extension, open the folder, then start the server. The Content Security Policy blocks the extension's automatic reload, so refresh the page yourself after changes.
@@ -65,10 +70,16 @@ Plain HTML, CSS and JavaScript modules. No framework, no build step and no npm p
 | `js/db.js` | The only file that touches browser storage |
 | `js/api.js` | The only file that calls the network (Claude), plus mock mode |
 | `js/prompts.js` | What is sent to Claude |
+| `js/mock-data.js` | Sample answers for mock mode |
+| `js/dom.js` | Builds page elements safely, so text from users or Claude can never run as code |
 | `js/profile.js`, `js/settings.js`, `js/newjob.js`, `js/documents.js`, `js/tracker.js` | One file per view |
+| `js/doc-editor.js` | The editing form and print preview for CVs and letters |
+| `js/applications.js` | Creating and saving application records |
 | `js/status-rules.js`, `js/analytics.js`, `js/parse.js` | Pure functions, covered by `tests/unit.html` |
-| `js/backup.js`, `js/demo.js` | Export, import, reminders and demo mode |
+| `js/backup.js` | Export, import and backup reminders |
 | `js/page-fit.js` | Keeps the CV to two pages and the letter to one |
+
+Planning notes are in `docs/build-plan.md`.
 
 ## Licence
 

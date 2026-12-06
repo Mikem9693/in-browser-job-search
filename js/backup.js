@@ -96,11 +96,12 @@ export async function exportBackup({ includeKey = false } = {}) {
 
 // ----- Import -----
 
-let pendingImport = null;
+// The same import appears in Settings and on the Tracker. Each place is a
+// "panel" (an element with data-import) holding a file picker, a preview
+// area and a status line. Every panel runs the code below with its own
+// elements, so the two can never disagree about how importing works.
 
-async function importPending() {
-  const data = pendingImport;
-  if (!data) return;
+async function importBackupData(data) {
   // A backup made without the key keeps the key already in this browser,
   // so restoring on the same computer does not mean re-entering it.
   const { apiKey } = await loadSettings();
@@ -116,36 +117,34 @@ async function importPending() {
   window.location.reload();
 }
 
-function showImportPreview(counts) {
-  const replace = el('button', { type: 'button', id: 'import-confirm', text: 'Replace everything' });
+function showImportPreview(panel, data, counts) {
+  const replace = el('button', { type: 'button', text: 'Replace everything' });
   const cancel = el('button', { type: 'button', className: 'secondary', text: 'Cancel' });
   replace.addEventListener('click', async () => {
     replace.disabled = true;
     try {
-      await importPending();
+      await importBackupData(data);
     } catch (error) {
-      setText('backup-status', 'Import failed. Nothing was changed.');
+      panel.status.textContent = 'Import failed. Nothing was changed.';
       console.error(error);
       replace.disabled = false;
     }
   });
   cancel.addEventListener('click', () => {
-    pendingImport = null;
-    document.getElementById('import-preview').replaceChildren();
-    document.getElementById('import-file').value = '';
-    setText('backup-status', 'Import cancelled. Nothing was changed.');
+    panel.preview.replaceChildren();
+    panel.file.value = '';
+    panel.status.textContent = 'Import cancelled. Nothing was changed.';
   });
   const when = counts.exportedAt ? new Date(counts.exportedAt).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' }) : 'an unknown date';
-  document.getElementById('import-preview').replaceChildren(el('div', { className: 'callout' },
+  panel.preview.replaceChildren(el('div', { className: 'callout' },
     el('p', { text: `Backup from ${when}: ${counts.applications} applications, ${counts.profileSections} profile sections${counts.hasKey ? ', and an API key' : ''}.` }),
     el('p', { text: 'Importing replaces everything in this browser: your profile, applications and settings.' }),
     el('div', { className: 'form-actions' }, replace, cancel)));
   replace.focus();
 }
 
-async function readImportFile(file) {
-  pendingImport = null;
-  document.getElementById('import-preview').replaceChildren();
+async function readImportFile(panel, file) {
+  panel.preview.replaceChildren();
   if (!file) return;
   try {
     let data;
@@ -155,13 +154,21 @@ async function readImportFile(file) {
       throw new BackupProblem('This file is not a backup from In-browser job search, or it is damaged. Choose a .json backup file.');
     }
     const counts = validateBackup(data);
-    pendingImport = data;
-    setText('backup-status', '');
-    showImportPreview(counts);
+    panel.status.textContent = '';
+    showImportPreview(panel, data, counts);
   } catch (error) {
-    setText('backup-status', error.name === 'BackupProblem' ? error.message : 'This file could not be read. Nothing was changed.');
+    panel.status.textContent = error.name === 'BackupProblem' ? error.message : 'This file could not be read. Nothing was changed.';
     if (error.name !== 'BackupProblem') console.error(error);
   }
+}
+
+function initImportPanel(root) {
+  const panel = {
+    file: root.querySelector('[data-import-file]'),
+    preview: root.querySelector('[data-import-preview]'),
+    status: root.querySelector('[data-import-status]'),
+  };
+  panel.file.addEventListener('change', (event) => readImportFile(panel, event.target.files[0]));
 }
 
 // ----- Reminder banner and Settings section -----
@@ -200,7 +207,20 @@ export function initBackup() {
       console.error(error);
     }
   });
-  document.getElementById('import-file').addEventListener('change', (event) => readImportFile(event.target.files[0]));
+  document.querySelectorAll('[data-import]').forEach(initImportPanel);
+
+  // The Tracker's quick export: always without the key. Settings has the
+  // option to include it, next to the warning about what that means.
+  document.getElementById('tracker-export').addEventListener('click', async (event) => {
+    const status = event.target.closest('[data-import]').querySelector('[data-import-status]');
+    try {
+      await exportBackup();
+      status.textContent = 'Backup downloaded. Your API key was left out.';
+    } catch (error) {
+      status.textContent = 'The backup could not be made. Try again.';
+      console.error(error);
+    }
+  });
 
   document.getElementById('banner-export').addEventListener('click', async () => {
     try {

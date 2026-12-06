@@ -3,43 +3,7 @@
 // storage approach ever changes, only this file needs to change.
 
 const DB_NAME = 'in-browser-job-search';
-const DEMO_DB_NAME = 'in-browser-job-search-demo';
 const DB_VERSION = 1;
-
-// Demo mode uses a separate database, so demo data can never mix with
-// real data. The switch lives in sessionStorage: it belongs to one tab and
-// is forgotten when the tab closes.
-const DEMO_FLAG = 'in-browser-job-search-demo';
-
-export function isDemo() {
-  try {
-    return sessionStorage.getItem(DEMO_FLAG) === 'on';
-  } catch {
-    return false;  // storage blocked: never in demo mode
-  }
-}
-
-// Switching database needs a fresh page load, so callers reload afterwards.
-export function startDemo() {
-  sessionStorage.setItem(DEMO_FLAG, 'on');
-}
-
-export async function endDemo() {
-  sessionStorage.removeItem(DEMO_FLAG);
-  if (dbPromise) (await dbPromise).close();
-  dbPromise = null;
-  await deleteDemoDatabase();
-}
-
-// Removes any demo data left behind, for example by closing a demo tab.
-export function deleteDemoDatabase() {
-  return new Promise((resolve) => {
-    const request = indexedDB.deleteDatabase(DEMO_DB_NAME);
-    request.onsuccess = () => resolve();
-    request.onerror = () => resolve();    // nothing to delete is fine
-    request.onblocked = () => resolve();  // another demo tab is open: leave it
-  });
-}
 
 let dbPromise = null;
 
@@ -49,7 +13,7 @@ let dbPromise = null;
 export function openDb() {
   if (!dbPromise) {
     dbPromise = new Promise((resolve, reject) => {
-      const request = indexedDB.open(isDemo() ? DEMO_DB_NAME : DB_NAME, DB_VERSION);
+      const request = indexedDB.open(DB_NAME, DB_VERSION);
 
       request.onupgradeneeded = () => {
         const db = request.result;

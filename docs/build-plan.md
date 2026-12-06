@@ -26,7 +26,7 @@ One milestone per session keeps each change small enough to review and understan
 | 3. Tailored documents and PDF export | Built (4 Dec 2026). Mike to check a real generation against the profile |
 | 4. Tracker and status rules | Done (4 Dec 2026) |
 | 5. Analytics, backup and reminders | Done (4 Dec 2026) |
-| 6. Launch: demo mode, hardening, open source | Built (4 Dec 2026). Go-live and portfolio steps (6 and 7) not started |
+| 6. Launch: demo mode, hardening, open source | Built (4 Dec 2026). Demo mode removed (6 Dec 2026). Go-live and portfolio steps (6 and 7) not started |
 
 ## Architecture
 
@@ -34,6 +34,7 @@ Static files only. No build step, no framework, no npm packages in the shipped a
 
 ```
 index.html            One page; views switch on the # in the address
+                      (#profile, #new-job, #documents, #tracker, #settings, #help)
 favicon.svg           Site icon
 README.md             What it is and how to run it
 PRIVACY.md            M6: what is stored and where it goes
@@ -60,7 +61,6 @@ js/tracker.js         M4: list, detail, statuses, manual applications
 js/status-rules.js    M4: pure functions for automatic status changes
 js/analytics.js       M5: outcome analysis
 js/backup.js          M5: export, import, reminders
-js/demo.js            M6: "Try with demo data" for visitors without a key
 tests/unit.html       M4: in-browser tests for pure functions (no dependencies)
 tests/unit.js         M4: the tests themselves
 docs/                 spec.md, build-plan.md
@@ -90,7 +90,7 @@ gaps                [{ requirement, note }]
 cv                  { sections, approved, approvedAt } or null
 letter              { sections, approved, approvedAt } or null
 appliedVia          "Direct application" (default) or free text
-status              Draft | Waiting | Closed | Interview | Rejected | Offer | Withdrawn
+status              Draft | Waiting | Closed | Passed sift | Interview | Rejected | Offer | Withdrawn
 statusSetBy         "app" | "user"
 passedSift          "Yes" | "No" | ""
 notes               string
@@ -337,6 +337,7 @@ Topics: why the export has a format version; why the key is excluded by default;
 ### Build
 
 1. **Demo mode:** a **Try with demo data** button for visitors without an API key. Uses a separate IndexedDB database (`in-browser-job-search-demo`) so demo data never mixes with real data, a fictional profile, a few fictional applications, and mock AI responses. A clear banner shows demo mode is on, with **Exit demo**. This lets a recruiter try the tool in seconds.
+   - **Removed 6 Dec 2026** at Mike's request. Mock mode (Settings > Advanced) remains the way to try the app without a key. The steps and checks below that mention the demo no longer apply.
 2. **Self-host fonts:** download Space Grotesk and IBM Plex Mono (both under the SIL Open Font License) as `.woff2` into `fonts/`, load with `@font-face`, remove the Google Fonts link. No third-party requests until the user calls Claude.
 3. **Content Security Policy:** a `<meta http-equiv="Content-Security-Policy">` allowing scripts, styles and fonts only from the site itself, and network connections only to `api.anthropic.com`. This limits what any injected code could do with the stored key. Note: it will stop Live Server's automatic reload, so add it last and check the app still works.
 4. **Accessibility pass:** everything works by keyboard; every field has a label; focus is always visible; status messages are announced; colour contrast checked; text resizes to 200% without breaking.
