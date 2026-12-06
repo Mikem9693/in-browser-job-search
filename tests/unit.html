@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; object-src 'none'; base-uri 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Unit tests | In-browser job search</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../css/styles.css">
+  <link rel="stylesheet" href="unit.css">
+  <script type="module" src="unit.js"></script>
+</head>
+<body>
+  <main>
+    <section class="view">
+      <p class="label">Developer tools</p>
+      <h1>Unit tests</h1>
+      <p class="intro">Checks on the pure functions: status rules, dates, profile completeness and reading Claude's answers. No storage or network is used.</p>
+      <p id="summary" role="status" aria-live="polite">Running…</p>
+      <ul id="results"></ul>
+    </section>
+  </main>
+</body>
+</html>

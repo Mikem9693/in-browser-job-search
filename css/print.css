@@ -1,0 +1,67 @@
+/* print.css: used only when printing (Save as PDF).
+   Prints just the document: black on white, A4, one column, real text.
+   Simple, standard layout so applicant tracking systems can read it. */
+
+/* The page itself has no margin: the margins are padding on the document
+   (below), repeated on every page. That way they are the same whatever the
+   print dialog's Margins setting says, and the browser has no room to add
+   its own date and web address headers. */
+@page {
+  size: A4;
+  margin: 0;
+}
+
+/* Hide everything except the document being printed. */
+.site-header,
+.site-footer,
+.demo-banner,
+#backup-banner,
+.no-print,
+.view:not(#view-documents),
+#view-documents > .label,
+#doc-heading,
+#doc-subheading {
+  display: none !important;
+}
+
+html,
+body {
+  background: var(--paper);
+  color: var(--ink);
+  padding: 0;
+  margin: 0;
+  display: block;
+  min-height: 0;
+}
+
+main,
+.view,
+#doc-body,
+.doc-layout,
+.doc-preview-wrap {
+  display: block;
+  max-width: none;
+  margin: 0;
+  padding: 0;
+  position: static;
+}
+
+/* All document sizes are in em, so this one font size sets the scale. */
+/* 20 mm top and bottom, 22 mm at the sides: a standard UK CV margin.
+   "clone" repeats the padding at the top and bottom of every page, not
+   just the first and last. Must match the sizes in page-fit.js.
+   --print-size is set by page-fit.js: the largest size that fits. */
+.doc-page {
+  padding: 20mm 22mm;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+  font-size: var(--print-size, 11pt);
+  line-height: 1.35;
+  border-radius: 0;
+}
+.doc-page h2,
+.doc-page h3,
+.doc-job-head { break-after: avoid; }
+.doc-header,
+.doc-page li { break-inside: avoid; }
+.doc-page a { color: var(--ink); text-decoration: none; }

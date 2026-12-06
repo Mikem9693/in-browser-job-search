@@ -1,0 +1,836 @@
+/* ==========================================================
+   styles.css: the look of the whole tool.
+   Matches mikem9693.github.io: the colour values and fonts
+   below are copied from that site's styles.css and site.css.
+   This file is a copy, not a link, so the tool still works on
+   its own (locally, or in someone else's copy of the repo).
+   If the site's colours change, update the values here too.
+   ========================================================== */
+
+/* ----- Fonts -----
+   Served from this site, not Google Fonts, so opening the app makes no
+   request to any third party. Both fonts are under the SIL Open Font
+   Licence (see fonts/OFL-*.txt). Latin and Latin Extended subsets only:
+   the browser downloads a file only when the page uses its characters. */
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/space-grotesk-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "Space Grotesk";
+  font-style: normal;
+  font-weight: 300 700;
+  font-display: swap;
+  src: url("../fonts/space-grotesk-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-400-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-400-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-500-latin.woff2") format("woff2");
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+
+@font-face {
+  font-family: "IBM Plex Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("../fonts/ibm-plex-mono-500-latin-ext.woff2") format("woff2");
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF;
+}
+
+:root {
+  /* From the portfolio site */
+  --bg: #0B1B3F;
+  --surface: #1A2C5B;
+  --text: #FFFFFF;
+  --muted: #B8C2DD;
+  --heading: #FFB27A;
+  --accent: #FF4FA3;
+  --line: rgba(184, 194, 221, 0.2);
+
+  /* Tool only */
+  --line-strong: rgba(184, 194, 221, 0.4);  /* form field borders */
+  --radius: 0.5rem;
+  --mono: "IBM Plex Mono", monospace;
+
+  /* Printed documents: always black on white, never the dark theme */
+  --paper: #FFFFFF;
+  --ink: #000000;
+
+  color-scheme: dark;  /* dark scrollbars and native controls */
+}
+
+* { box-sizing: border-box; }
+
+/* Make the hidden attribute always win, even over display: flex or grid. */
+[hidden] { display: none !important; }
+
+body {
+  margin: 0;
+  padding: 0 1.5rem;
+  font-family: "Space Grotesk", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.6;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+a { color: var(--accent); }
+
+/* Small mono labels, as used above headings on the site */
+.label {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  margin: 0 0 0.75rem;
+}
+
+/* ----- Page frame ----- */
+
+.site-header,
+main,
+.site-footer {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+}
+
+main { flex: 1; }
+
+/* ----- Header ----- */
+
+.site-header {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem 1.5rem;
+  padding: 1.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.brand {
+  color: var(--text);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+}
+
+.site-nav a {
+  color: var(--muted);
+  text-decoration: none;
+  padding-bottom: 0.2rem;
+}
+
+.site-nav a:hover { color: var(--accent); }
+
+/* The current view: white text with a pink underline */
+.site-nav a[aria-current="page"] {
+  color: var(--text);
+  box-shadow: inset 0 -2px 0 var(--accent);
+}
+
+/* ----- Views ----- */
+
+.view { padding: 3.5rem 0 4.5rem; }
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: clamp(2.25rem, 5vw, 3.25rem);
+  font-weight: 500;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+  color: var(--heading);
+}
+
+.intro {
+  max-width: 50rem;
+  margin: 0 0 2rem;
+  font-size: 1.15rem;
+  line-height: 1.6;
+  color: var(--muted);
+}
+
+.placeholder {
+  max-width: 50rem;
+  margin: 0;
+  padding-left: 1.5rem;
+  color: var(--muted);
+  box-shadow: inset 2px 0 0 var(--accent);  /* the site's callout style */
+}
+
+/* ----- Completeness meter ----- */
+
+.meter {
+  max-width: 50rem;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 0.35rem 1rem;
+  margin: 0 0 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+}
+
+.meter label {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+
+.meter-value {
+  font-family: var(--mono);
+  color: var(--heading);
+  font-variant-numeric: tabular-nums;
+}
+
+.meter .hint { grid-column: 1 / -1; margin: 0; }
+
+/* The progress bar: a navy track with a pink fill.
+   Browsers style <progress> differently, so each needs its own rule. */
+progress {
+  width: 100%;
+  height: 0.5rem;
+  appearance: none;
+  border: none;
+  border-radius: 1rem;
+  background: var(--bg);
+  overflow: hidden;
+}
+progress::-webkit-progress-bar { background: var(--bg); border-radius: 1rem; }
+progress::-webkit-progress-value { background: var(--accent); border-radius: 1rem; }
+progress::-moz-progress-bar { background: var(--accent); border-radius: 1rem; }
+
+/* ----- Form ----- */
+
+/* Each group starts with a thin line and a small mono heading,
+   like the sections on the site's project pages. */
+fieldset {
+  max-width: 50rem;
+  margin: 3rem 0 0;
+  padding: 1.5rem 0 0;
+  border: none;
+  border-top: 1px solid var(--line);
+}
+
+legend {
+  float: left;          /* lets the legend sit inside the fieldset, below the line */
+  width: 100%;
+  margin: 0 0 1rem;
+  padding: 0;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+legend + * { clear: both; }
+
+.field { margin-bottom: 1.75rem; }
+
+.field label {
+  display: block;
+  font-weight: 500;
+}
+
+.required-tag {
+  margin-left: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+}
+
+.hint {
+  margin: 0.15rem 0 0.5rem;
+  font-size: 0.95rem;
+  color: var(--muted);
+}
+
+input[type="text"],
+textarea {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+input[type="text"]:hover,
+textarea:hover { border-color: var(--muted); }
+
+textarea { resize: vertical; line-height: 1.6; }
+
+button {
+  padding: 0.7rem 1.4rem;
+  font: inherit;
+  font-weight: 500;
+  color: var(--bg);              /* navy on pink: white on pink is too faint to read */
+  background: var(--accent);
+  border: none;
+  border-radius: 2rem;
+  cursor: pointer;
+}
+
+button:hover { filter: brightness(1.1); }
+
+.form-actions {
+  max-width: 50rem;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 1rem 1.5rem;
+  margin-top: 1rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.save-status {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* A clear outline for keyboard users, in the site's peach */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--heading);
+  outline-offset: 3px;
+}
+
+/* ----- Shared controls (milestone 2 onwards) ----- */
+
+.narrow { max-width: 50rem; }
+
+input[type="url"],
+input[type="number"],
+input[type="password"],
+input[type="date"],
+select {
+  width: 100%;
+  padding: 0.65rem 0.8rem;
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+}
+
+input[type="number"] { max-width: 8rem; }
+
+input:hover,
+select:hover { border-color: var(--muted); }
+
+select:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--heading);
+  outline-offset: 3px;
+}
+
+/* A quieter button: pink outline instead of a pink fill */
+button.secondary {
+  color: var(--accent);
+  background: transparent;
+  box-shadow: inset 0 0 0 1px var(--accent);
+}
+
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+  filter: none;
+}
+
+.callout {
+  margin: 0 0 1rem;
+  padding-left: 1.5rem;
+  color: var(--muted);
+  box-shadow: inset 2px 0 0 var(--accent);
+}
+
+/* ----- Settings ----- */
+
+.key-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+.key-row input { flex: 1 1 16rem; }
+
+.advanced {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+.advanced summary {
+  margin-bottom: 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+  cursor: pointer;
+}
+
+.checkbox-field {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  gap: 0 0.75rem;
+}
+.checkbox-field input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
+.checkbox-field .hint { grid-column: 2; }
+
+/* ----- Score result ----- */
+
+.result {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+h2 {
+  margin: 0 0 1rem;
+  font-size: 1.6rem;
+  font-weight: 500;
+  color: var(--heading);
+}
+
+h3 {
+  margin: 1.75rem 0 0.5rem;
+  font-size: 1.1rem;
+  font-weight: 500;
+  color: var(--heading);
+}
+
+.score-block { margin-bottom: 1.5rem; }
+
+.score-number {
+  font-size: clamp(3.5rem, 10vw, 5.5rem);
+  font-weight: 500;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--accent);
+  font-variant-numeric: tabular-nums;
+}
+.score-block.below .score-number { color: var(--muted); }
+
+.score-out-of {
+  margin-left: 0.4rem;
+  font-family: var(--mono);
+  color: var(--muted);
+}
+
+.field-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 1.5rem;
+}
+
+.summary { font-size: 1.15rem; }
+
+.reasons {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.reasons li {
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.reasons strong { display: block; font-weight: 500; }
+.reasons span { color: var(--muted); }
+
+/* ----- Documents (milestone 3) ----- */
+
+button.small { padding: 0.45rem 1rem; font-size: 0.9rem; }
+
+.doc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.75rem;
+  margin-bottom: 1rem;
+  padding-bottom: 0.75rem;
+  border-bottom: 1px solid var(--line);
+}
+.doc-tabs a { color: var(--muted); text-decoration: none; padding-bottom: 0.2rem; }
+.doc-tabs a:hover { color: var(--accent); }
+.doc-tabs a[aria-current="page"] { color: var(--text); box-shadow: inset 0 -2px 0 var(--accent); }
+
+#doc-missing button { margin-top: 0.5rem; }
+
+.doc-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin: 1rem 0 2rem;
+}
+.doc-actions .hint { flex-basis: 100%; margin: 0; }
+
+/* Editor beside the preview; the preview drops below on narrow screens */
+.doc-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: 2.5rem;
+  align-items: start;
+}
+
+.exp-item {
+  margin-bottom: 1.5rem;
+  padding: 1rem 0 0;
+  border-top: 1px solid var(--line);
+}
+.mini-heading {
+  margin: 0 0 0.75rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--muted);
+}
+.doc-form > button { margin-bottom: 1.75rem; }
+.doc-form h2 { margin: 2rem 0 0.75rem; font-size: 1.1rem; }
+
+.brief {
+  margin-bottom: 2rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+}
+.brief h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.brief .mini-heading { margin-top: 1rem; }
+.brief ul { margin: 0; padding-left: 1.2rem; }
+
+/* The preview looks like the printed page: black on white */
+.doc-preview-wrap { position: sticky; top: 1rem; }
+
+/* The documents themselves. One column of real text, black on white, so
+   applicant tracking systems read it in order. Sizes are in em so the
+   print stylesheet can scale the whole page by changing one font size.
+   Calibri first: the standard, clean CV font on most Windows and Office
+   machines; the others are close matches elsewhere. */
+.doc-page {
+  --rule: #9A9A9A;
+  --soft: #3C3C3C;
+  padding: 2.75rem 3rem;
+  color: var(--ink);
+  background: var(--paper);
+  border-radius: 0.25rem;
+  font-family: Calibri, Carlito, "Segoe UI", "Helvetica Neue", Arial, sans-serif;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.doc-page h1,
+.doc-page h2,
+.doc-page h3 { color: var(--ink); letter-spacing: 0; font-family: inherit; }
+.doc-page p { margin: 0 0 0.55em; }
+.doc-page ul { margin: 0.3em 0 0; padding-left: 1.15em; }
+.doc-page li { margin: 0 0 0.2em; padding-left: 0.15em; }
+.doc-page li::marker { color: var(--soft); }
+
+/* Header: name, then contact details, then a strong rule */
+.doc-header {
+  margin: 0 0 1.1em;
+  padding-bottom: 0.7em;
+  border-bottom: 2px solid var(--ink);
+}
+.doc-page h1 { margin: 0 0 0.2em; font-size: 2.15em; font-weight: 700; line-height: 1.1; }
+.doc-page .doc-contact { margin: 0; color: var(--soft); }
+.doc-sep { color: var(--rule); }
+
+/* Section headings: small capitals with a light rule */
+.doc-section { margin-top: 1.15em; }
+.doc-page h2 {
+  margin: 0 0 0.5em;
+  padding-bottom: 0.2em;
+  font-size: 0.95em;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  border-bottom: 1px solid var(--rule);
+}
+
+/* Roles: title and dates on one line, organisation beneath */
+.doc-job + .doc-job { margin-top: 0.85em; }
+.doc-job-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 1em;
+}
+.doc-page h3 { margin: 0; font-size: 1.05em; font-weight: 700; }
+.doc-page .doc-dates { margin: 0; color: var(--soft); white-space: nowrap; }
+.doc-page .doc-org { margin: 0.05em 0 0; font-style: italic; color: var(--soft); }
+
+/* Key skills in columns; qualifications and education without bullets */
+.doc-page .doc-skills { columns: 2; column-gap: 2em; }
+.doc-page .doc-skills li { break-inside: avoid; }
+.doc-page .doc-plain { list-style: none; padding-left: 0; }
+.doc-page .doc-plain li { padding-left: 0; }
+
+/* Letter: same header as the CV, then a classic letter layout */
+.doc-letter p { margin-bottom: 0.9em; }
+.doc-letter .doc-date { margin-bottom: 1.4em; }
+.doc-letter .doc-signoff { margin: 1.4em 0 2.4em; }
+
+/* Page-fit check: status above the preview, and the invisible copy used
+   to measure the printed height (see page-fit.js). */
+.doc-fit { margin: 0 0 0.75rem; }
+/* Length warnings: orange when over the page limit, red when well over.
+   The wording says the same thing, so colour is not the only signal. */
+.doc-fit.warn,
+.doc-fit.danger { padding: 0.5rem 0.75rem; border-left: 4px solid; border-radius: 0.25rem; font-weight: 700; }
+.doc-fit.warn { color: #FFB27A; background: rgba(255, 178, 122, 0.12); }
+.doc-fit.danger { color: #FF7A7A; background: rgba(255, 122, 122, 0.14); }
+.doc-measure { position: absolute; top: 0; left: -10000px; visibility: hidden; }
+.doc-measure .doc-print-metrics { padding: 0; line-height: 1.35; border-radius: 0; }
+
+@media (max-width: 900px) {
+  .doc-layout { grid-template-columns: 1fr; }
+  .doc-preview-wrap { position: static; }
+}
+
+/* ----- Tracker (milestone 4) ----- */
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.tracker-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 0 1.5rem;
+}
+.tracker-controls .field { margin-bottom: 1rem; }
+.tracker-controls select { width: auto; }
+.tracker-controls .button-link { margin: 0 0 1rem auto; }
+
+/* A link that looks like a button: for actions that go to another page */
+.button-link {
+  display: inline-block;
+  padding: 0.7rem 1.4rem;
+  font-weight: 500;
+  color: var(--bg);
+  background: var(--accent);
+  border-radius: 2rem;
+  text-decoration: none;
+}
+.button-link:hover { filter: brightness(1.1); }
+
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+th {
+  padding: 0.6rem 0.75rem 0.6rem 0;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 400;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  text-align: left;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line-strong);
+}
+td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+.num { text-align: right; }
+
+.status { font-family: var(--mono); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.06em; }
+.status-draft { color: var(--heading); }
+.status-waiting { color: var(--text); }
+.status-interview,
+.status-offer { color: var(--accent); }
+.status-closed,
+.status-rejected,
+.status-withdrawn { color: var(--muted); }
+
+#tracker-empty:empty { display: none; }
+
+.doc-links { margin: 0 0 2rem; }
+.job-text { white-space: pre-wrap; color: var(--muted); }
+
+.danger-zone {
+  max-width: 50rem;
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+
+/* ----- Analytics and backup (milestone 5) ----- */
+
+.analytics {
+  margin-bottom: 3rem;
+  padding-bottom: 2rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1rem;
+}
+.stat {
+  display: flex;
+  flex-direction: column;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+}
+.stat-value { font-size: 2rem; font-weight: 500; line-height: 1.1; color: var(--heading); font-variant-numeric: tabular-nums; }
+.stat-label { font-family: var(--mono); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--muted); }
+
+.analytics-columns {
+  display: grid;
+  /* Two columns when there is room, one when there is not (narrow
+     screens or large text), without needing a media query. */
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr));
+  gap: 0 2.5rem;
+}
+
+.bar-row {
+  display: grid;
+  grid-template-columns: 7.5rem minmax(3rem, 1fr) minmax(0, auto);
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.35rem 0;
+}
+.bar-track { height: 0.5rem; background: var(--surface); border-radius: 1rem; overflow: hidden; }
+.bar-fill { display: block; height: 100%; background: var(--accent); border-radius: 1rem; }
+.bar-fill.muted { background: var(--muted); }
+.bar-value { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  margin-top: 1.5rem;
+  padding: 1rem 1.25rem;
+  background: var(--surface);
+  border-radius: 0.75rem;
+  box-shadow: inset 3px 0 0 var(--accent);
+}
+.banner p { flex: 1 1 18rem; margin: 0; }
+
+.backup {
+  margin-top: 3rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--line);
+}
+.backup h3 { margin-top: 2rem; }
+
+input[type="file"] { max-width: 100%; font: inherit; color: var(--muted); }
+input[type="file"]:focus-visible { outline: 2px solid var(--heading); outline-offset: 3px; }
+
+/* ----- Demo mode (milestone 6) ----- */
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1.5rem;
+  width: 100%;
+  max-width: 1040px;
+  margin: 1rem auto 0;
+  padding: 0.9rem 1.25rem;
+  color: var(--bg);
+  background: var(--heading);
+  border-radius: 0.75rem;
+}
+.demo-banner p { flex: 1 1 20rem; margin: 0; }
+/* Navy on peach for the banner button, so it stands out from the banner */
+.demo-banner button { color: var(--heading); background: var(--bg); }
+.demo-banner button:focus-visible { outline-color: var(--bg); }
+
+.demo-offer { max-width: 50rem; margin-bottom: 2rem; }
+.demo-offer p { margin: 0 0 0.75rem; }
+
+/* ----- Footer ----- */
+
+.site-footer {
+  padding: 1.5rem 0 2rem;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.site-footer p { margin: 0.25rem 0; }
+
+/* ----- Phones ----- */
+
+@media (max-width: 700px) {
+  body { padding: 0 1rem; }
+  .site-nav { gap: 0.5rem 1.25rem; }
+  .view { padding: 2.5rem 0 3.5rem; }
+  .meter { grid-template-columns: 1fr auto; padding: 1rem; }
+  .meter label { grid-column: 1 / -1; }
+  .field-pair { grid-template-columns: 1fr; }
+  .tracker-controls .button-link { margin-left: 0; }
+  .stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .bar-row { grid-template-columns: 6rem 1fr; }
+  .bar-value { grid-column: 2; }
+}

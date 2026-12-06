@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="utf-8">
+  <!-- Content Security Policy: scripts, styles, fonts and images only from
+       this site, and network requests only to the Claude API. If injected
+       code ever ran, it could not load anything else or send the key anywhere. -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; connect-src https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>In-browser job search | Mike Morris</title>
+  <meta name="description" content="Score jobs against your profile, tailor CVs and cover letters, and track every application. Runs entirely in your browser.">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <header class="site-header">
+    <a class="brand" href="#profile">In-browser job search</a>
+    <nav class="site-nav" aria-label="Main">
+      <a href="#profile" data-view="profile">Profile</a>
+      <a href="#new-job" data-view="new-job">New job</a>
+      <a href="#tracker" data-view="tracker">Tracker</a>
+      <a href="#settings" data-view="settings">Settings</a>
+    </nav>
+  </header>
+
+  <!-- Demo mode: milestone 6 -->
+  <div id="demo-banner" class="demo-banner" role="region" aria-label="Demo mode" hidden>
+    <p><strong>Demo mode.</strong> You are looking at a fictional profile and sample answers. Nothing here is sent to Claude, and it is all deleted when you exit.</p>
+    <button type="button" id="exit-demo">Exit demo</button>
+  </div>
+
+  <main>
+    <!-- Backup reminder: milestone 5 -->
+    <div id="backup-banner" class="banner" role="region" aria-label="Backup reminder" hidden>
+      <p id="backup-banner-text"></p>
+      <button type="button" id="banner-export">Export now</button>
+      <button type="button" id="banner-dismiss" class="secondary">Not now</button>
+    </div>
+
+    <!-- Profile: milestone 1 -->
+    <section class="view" id="view-profile" data-view="profile" hidden>
+      <p class="label">Step 1 · Your details</p>
+      <h1>Your profile</h1>
+      <div id="demo-offer" class="callout demo-offer" hidden>
+        <p>Just looking? Try every feature with a fictional profile and sample answers. No API key needed, and nothing is kept.</p>
+        <button type="button" data-start-demo>Try with demo data</button>
+      </div>
+
+      <p class="intro">Everything the app knows about you. Claude only uses what is written here, so more detail gives more accurate scores and better tailored CVs. You can fill it in over several visits.</p>
+
+      <div class="meter">
+        <label for="completeness">Profile completeness</label>
+        <progress id="completeness" max="100" value="0">0%</progress>
+        <span id="completeness-label" class="meter-value">0%</span>
+        <p id="completeness-hint" class="hint"></p>
+      </div>
+
+      <form id="profile-form" novalidate>
+        <fieldset id="fieldset-about">
+          <legend>About you</legend>
+        </fieldset>
+        <fieldset id="fieldset-preferences">
+          <legend>Preferences</legend>
+          <p class="hint">Used when scoring. Deal-breakers count heavily against a role; strengths count in its favour.</p>
+        </fieldset>
+        <div class="form-actions">
+          <button type="submit">Save profile</button>
+          <span id="save-status" class="save-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+    </section>
+
+    <!-- New job: milestone 2 -->
+    <section class="view" id="view-new-job" data-view="new-job" hidden>
+      <p class="label">Step 2 · Score a role</p>
+      <h1>New job</h1>
+      <p class="intro">Paste a job description. Claude compares it with your profile and scores the match from 0 to 100.</p>
+
+      <form id="newjob-form" class="narrow" novalidate>
+        <div class="field">
+          <label for="job-description">Job description</label>
+          <p class="hint" id="hint-job-description">Paste the whole advert, including requirements. Text only; formatting does not matter.</p>
+          <textarea id="job-description" name="jobDescription" rows="14" aria-describedby="hint-job-description"></textarea>
+        </div>
+        <div class="field">
+          <label for="job-link">Link to the advert (optional)</label>
+          <input type="url" id="job-link" name="link" inputmode="url" autocomplete="off">
+        </div>
+        <p id="score-reason" class="hint"></p>
+        <div class="form-actions">
+          <button type="submit" id="score-button" disabled>Score this role</button>
+          <button type="button" id="clear-job" class="secondary">Clear</button>
+          <span id="score-status" class="save-status" role="status" aria-live="polite"></span>
+        </div>
+      </form>
+
+      <section id="score-result" class="result narrow" aria-labelledby="result-heading" hidden>
+        <h2 id="result-heading" tabindex="-1">Match score</h2>
+        <div id="result-score-block" class="score-block">
+          <span id="result-score" class="score-number"></span>
+          <span class="score-out-of">/ 100</span>
+          <p id="result-verdict" class="hint"></p>
+        </div>
+        <div class="field-pair">
+          <div class="field">
+            <label for="result-company">Company</label>
+            <input type="text" id="result-company" autocomplete="off">
+          </div>
+          <div class="field">
+            <label for="result-title">Job title</label>
+            <input type="text" id="result-title" autocomplete="off">
+          </div>
+        </div>
+        <p id="result-summary" class="summary"></p>
+        <div id="result-details"></div>
+        <div id="result-actions" class="form-actions">
+          <button type="button" data-create="cv letter">Create CV and letter</button>
+          <button type="button" class="secondary" data-create="cv">CV only</button>
+          <button type="button" class="secondary" data-create="letter">Cover letter only</button>
+          <span id="create-status" class="save-status" role="status" aria-live="polite"></span>
+        </div>
+      </section>
+    </section>
+
+    <!-- Documents: milestone 3. Not in the menu: opened from New job or the Tracker. -->
+    <section class="view" id="view-documents" data-view="documents" hidden>
+      <p class="label">Step 3 · Tailor and approve</p>
+      <h1 id="doc-heading">Documents</h1>
+      <p id="doc-subheading" class="intro"></p>
+      <nav id="doc-tabs" class="doc-tabs no-print" aria-label="Documents for this application"></nav>
+      <p id="doc-status" class="save-status no-print" role="status" aria-live="polite"></p>
+      <div id="doc-missing" class="no-print"></div>
+      <div id="doc-body" hidden>
+        <div class="doc-actions no-print">
+          <p id="doc-approval" class="hint"></p>
+          <button type="button" id="doc-approve">Approve</button>
+          <button type="button" id="doc-pdf" class="secondary" disabled aria-describedby="doc-approval">Save as PDF</button>
+          <span id="doc-save-status" class="save-status" role="status" aria-live="polite"></span>
+        </div>
+        <div class="doc-layout">
+          <div id="doc-editor" class="no-print"></div>
+          <div class="doc-preview-wrap">
+            <p class="label no-print">Preview</p>
+            <p id="doc-fit" class="hint doc-fit no-print" role="status"></p>
+            <div id="doc-preview"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="view" id="view-tracker" data-view="tracker" hidden>
+      <p class="label">Step 5 · Track and learn</p>
+      <h1>Tracker</h1>
+      <p class="intro">Every application and its status. Waiting applications with no reply are closed automatically after the number of days set in Settings.</p>
+
+      <div id="analytics"></div>
+
+      <div id="tracker-list">
+        <div class="tracker-controls">
+          <div class="field">
+            <label for="tracker-filter">Show</label>
+            <select id="tracker-filter"></select>
+          </div>
+          <div class="field">
+            <label for="tracker-sort">Sort by</label>
+            <select id="tracker-sort">
+              <option value="applied">Applied date, newest first</option>
+              <option value="score">Score, highest first</option>
+            </select>
+          </div>
+          <a class="button-link" href="#tracker/new">Add application manually</a>
+        </div>
+        <p id="tracker-count" class="save-status" role="status" aria-live="polite"></p>
+        <div class="table-wrap">
+          <table id="tracker-table">
+            <caption class="visually-hidden">Applications</caption>
+            <thead>
+              <tr>
+                <th scope="col">Company</th>
+                <th scope="col">Job title</th>
+                <th scope="col" class="num">Score</th>
+                <th scope="col">Status</th>
+                <th scope="col">Applied</th>
+                <th scope="col" class="num">Days since</th>
+              </tr>
+            </thead>
+            <tbody id="tracker-rows"></tbody>
+          </table>
+        </div>
+        <p id="tracker-empty" class="callout"></p>
+      </div>
+      <div id="tracker-detail" hidden></div>
+      <div id="tracker-new" hidden></div>
+    </section>
+
+    <section class="view" id="view-settings" data-view="settings" hidden>
+      <p class="label">Setup</p>
+      <h1>Settings</h1>
+      <p class="intro">Changes save as soon as you leave each field.</p>
+
+      <form id="settings-form" class="narrow" novalidate>
+        <fieldset>
+          <legend>Claude API key</legend>
+          <div class="field">
+            <label for="api-key">API key</label>
+            <p class="hint" id="hint-api-key">Create one in the <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Anthropic Console</a>. It is stored only in this browser and sent only to Claude.</p>
+            <div class="key-row">
+              <input type="password" id="api-key" name="apiKey" autocomplete="off" spellcheck="false" aria-describedby="hint-api-key">
+              <button type="button" id="show-key" class="secondary" aria-pressed="false" aria-controls="api-key">Show</button>
+              <button type="button" id="test-key">Test key</button>
+            </div>
+            <p id="key-status" class="save-status" role="status" aria-live="polite"></p>
+          </div>
+          <p class="callout">Set a monthly spending limit in the <a href="https://console.anthropic.com/settings/limits" target="_blank" rel="noopener noreferrer">Anthropic Console</a> so costs can never surprise you. API use is billed separately from a Claude Pro or Max subscription.</p>
+        </fieldset>
+
+        <fieldset>
+          <legend>Scoring and tracking</legend>
+          <div class="field">
+            <label for="threshold">Score threshold</label>
+            <p class="hint" id="hint-threshold">Roles scoring below this (0 to 100) show only the score and summary. Default 55.</p>
+            <input type="number" id="threshold" name="threshold" min="0" max="100" step="1" aria-describedby="hint-threshold">
+          </div>
+          <div class="field">
+            <label for="close-after">Days before closing</label>
+            <p class="hint" id="hint-close-after">An application with no reply after this many days is marked Closed. Default 14.</p>
+            <input type="number" id="close-after" name="closeAfterDays" min="1" max="365" step="1" aria-describedby="hint-close-after">
+          </div>
+        </fieldset>
+
+        <details class="advanced">
+          <summary>Advanced</summary>
+          <div class="field">
+            <label for="scoring-model">Scoring model</label>
+            <p class="hint" id="hint-scoring-model">Used to score each job. Haiku is accurate enough and costs the least.</p>
+            <select id="scoring-model" name="scoringModel" aria-describedby="hint-scoring-model"></select>
+          </div>
+          <div class="field">
+            <label for="writing-model">Writing model</label>
+            <p class="hint" id="hint-writing-model">Used for CVs and cover letters. Sonnet writes well at a moderate cost; Opus costs about twice as much.</p>
+            <select id="writing-model" name="writingModel" aria-describedby="hint-writing-model"></select>
+          </div>
+          <div class="field checkbox-field">
+            <input type="checkbox" id="mock-mode" name="mockMode" aria-describedby="hint-mock-mode">
+            <label for="mock-mode">Mock mode</label>
+            <p class="hint" id="hint-mock-mode">Uses sample answers instead of calling Claude. No key needed and no cost. For testing.</p>
+          </div>
+        </details>
+
+        <p id="settings-status" class="save-status" role="status" aria-live="polite"></p>
+      </form>
+
+      <!-- Backup: milestone 5 -->
+      <section class="narrow backup" aria-labelledby="backup-heading">
+        <h2 id="backup-heading">Backup</h2>
+        <p>Your data lives only in this browser. Clearing site data, a full disk, or a browser reset can delete it. Export a backup regularly and keep the file somewhere safe.</p>
+        <p class="callout">Safari deletes a site's stored data if you do not visit it for 7 days. If you use Safari, export a backup at least weekly.</p>
+        <p id="last-backup" class="hint"></p>
+
+        <h3>Export</h3>
+        <div class="field checkbox-field">
+          <input type="checkbox" id="export-include-key" aria-describedby="hint-include-key">
+          <label for="export-include-key">Include my API key</label>
+          <p class="hint" id="hint-include-key">Off by default. If you include it, the file contains a secret: anyone with the file can spend your credit.</p>
+        </div>
+        <button type="button" id="export-button">Export backup</button>
+
+        <h3>Import</h3>
+        <div class="field">
+          <label for="import-file">Backup file</label>
+          <p class="hint" id="hint-import-file">Choose a backup made with Export. You will see what it contains before anything changes.</p>
+          <input type="file" id="import-file" accept=".json,application/json" aria-describedby="hint-import-file">
+        </div>
+        <div id="import-preview"></div>
+        <p id="backup-status" class="save-status" role="status" aria-live="polite"></p>
+      </section>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <p>Your data stays in this browser. Nothing is sent anywhere until you ask Claude to score or write something. <a href="https://github.com/mikem9693/in-browser-job-search/blob/main/PRIVACY.md">Privacy</a></p>
+    <p id="storage-status"></p>
+    <p>Built by <a href="https://mikem9693.github.io/">Mike Morris</a></p>
+  </footer>
+</body>
+</html>
