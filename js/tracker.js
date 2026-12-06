@@ -93,7 +93,7 @@ function buildRow(app, today) {
     el('td', {}, el('a', { href: `#tracker/${app.id}`, text: app.company || 'Untitled' })),
     el('td', { text: app.jobTitle }),
     el('td', { className: 'num', text: app.score === null ? '' : String(app.score) }),
-    el('td', {}, el('span', { className: `status status-${app.status.toLowerCase()}`, text: app.status })),
+    el('td', {}, el('span', { className: `status status-${app.status.toLowerCase().replace(/ /g, '-')}`, text: app.status })),
     el('td', { text: formatDate(app.appliedAt) }),
     el('td', { className: 'num', text: days }));
 }

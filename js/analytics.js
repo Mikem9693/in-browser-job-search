@@ -50,6 +50,12 @@ export function computeAnalytics(applications) {
     };
   });
 
+  // The band to highlight: the best interview rate among bands with enough
+  // applications to judge. None if no band can be judged or all are at 0%.
+  const best = Math.max(0, ...bands.filter((b) => !b.tooFew).map((b) => b.rate));
+  const leadIndex = best > 0 ? bands.findIndex((b) => !b.tooFew && b.rate === best) : -1;
+  bands.forEach((band, i) => { band.lead = i === leadIndex; });
+
   return { totals, funnel, bands };
 }
 
@@ -57,8 +63,8 @@ export function computeAnalytics(applications) {
 
 // A labelled bar. The bar itself is decoration: the numbers are in the text,
 // so screen readers get the same information.
-function bar(label, valueText, widthPercent, muted = false) {
-  const fill = el('span', { className: `bar-fill${muted ? ' muted' : ''}` });
+function bar(label, valueText, widthPercent, lead = false) {
+  const fill = el('span', { className: `bar-fill${lead ? ' lead' : ''}` });
   // Set through .style, not a style="" attribute: the Content Security
   // Policy (milestone 6) blocks style attributes but allows this.
   fill.style.width = `${widthPercent}%`;
@@ -68,8 +74,8 @@ function bar(label, valueText, widthPercent, muted = false) {
     el('span', { className: 'bar-value', text: valueText }));
 }
 
-function stat(label, value) {
-  return el('div', { className: 'stat' },
+function stat(label, value, lead = false) {
+  return el('div', { className: `stat${lead ? ' lead' : ''}` },
     el('span', { className: 'stat-value', text: String(value) }),
     el('span', { className: 'stat-label', text: label }));
 }
@@ -83,7 +89,7 @@ export function renderAnalytics(container, applications) {
   container.replaceChildren(el('section', { className: 'analytics', 'aria-labelledby': 'analytics-heading' },
     el('h2', { id: 'analytics-heading', text: 'How it is going' }),
     el('div', { className: 'stats' },
-      stat('Applied', totals.applied),
+      stat('Applied', totals.applied, true),
       stat('Waiting', totals.waiting),
       stat('Interviews', totals.interviews),
       stat('Offers', totals.offers)),
@@ -100,7 +106,7 @@ export function renderAnalytics(container, applications) {
             ? `${band.count} applied: too few to judge`
             : `${band.rate}% of ${band.count}`,
           band.tooFew ? 0 : band.rate,
-          band.tooFew,
+          band.lead,
         )))),
     el('p', { className: 'hint', text: 'Interviews count applications now at Interview or Offer. Applications rejected after an interview count as Rejected.' })));
 }

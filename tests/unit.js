@@ -177,6 +177,18 @@ test('totals exclude Drafts', () => {
   assertEqual(computeAnalytics(sample).totals, { applied: 6, waiting: 1, interviews: 2, offers: 1 });
 });
 
+test('score bands: no lead when every band is too few to judge', () => {
+  assertEqual(computeAnalytics(sample).bands.some((b) => b.lead), false);
+});
+
+test('score bands: the best judgeable rate leads', () => {
+  const apps = [
+    ...Array.from({ length: 5 }, (_, i) => ({ status: i < 1 ? 'Interview' : 'Closed', score: 60, passedSift: '' })),
+    ...Array.from({ length: 5 }, (_, i) => ({ status: i < 3 ? 'Interview' : 'Closed', score: 80, passedSift: '' })),
+  ];
+  assertEqual(computeAnalytics(apps).bands.map((b) => b.lead), [false, false, false, true, false]);
+});
+
 test('funnel counts and percentages', () => {
   assertEqual(computeAnalytics(sample).funnel.map((s) => [s.count, s.percent]), [[6, 100], [3, 50], [2, 33], [1, 17]]);
 });
