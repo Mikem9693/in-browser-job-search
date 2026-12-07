@@ -23,7 +23,7 @@ Anyone applying for several roles who wants honest scoring and tailored document
 - Everything is stored in your browser (IndexedDB). There is no server and no account.
 - Nothing you enter is sent anywhere until you ask Claude to score or write something. Then your profile (without your contact details) and the job description go to Anthropic's API, and nowhere else.
 - The page is locked down with a Content Security Policy: it can only run its own code and can only send data to `api.anthropic.com`.
-- Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com), using an image rather than a script. No cookies, and it never sees anything you enter.
+- Visits are counted anonymously with [GoatCounter](https://www.goatcounter.com). No cookies, and it never sees anything you enter.
 - No third-party scripts or tracking. Fonts are served from this site.
 
 See [PRIVACY.md](PRIVACY.md) for the details.
