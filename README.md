@@ -56,7 +56,7 @@ The app uses JavaScript modules, which browsers only load from a web address, no
 
 Data saved at `localhost` is separate from data saved on the live site. To move it, use Export on one and Import on the other.
 
-**Tests:** open `tests/unit.html` on the local server. It runs the unit tests for the pure functions (status rules, stages, analytics, parsing, backups and page fit) and should say "All 60 tests passed".
+**Tests:** open `tests/unit.html` on the local server. It runs the unit tests for the pure functions (status rules, stages, analytics, parsing, backups, page fit and prompt-injection defences) and should say "All 67 tests passed".
 
 ## How it is built
 
