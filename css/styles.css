@@ -406,6 +406,9 @@ button:disabled {
 .guide ul { padding-left: 1.25rem; }
 .guide li { margin-bottom: 0.5rem; }
 .guide li::marker { color: var(--muted); }
+/* Button and field names stand out without making the page look spotty. */
+.guide strong { font-weight: 500; }
+
 
 /* ----- Settings ----- */
 

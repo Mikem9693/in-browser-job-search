@@ -9,8 +9,19 @@
        run code, so it cannot reach the key. -->
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://mikem9693.goatcounter.com; connect-src https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>In-browser job search | Mike Morris</title>
+  <title>Application Tracker | Mike Morris</title>
   <meta name="description" content="Score jobs against your profile, tailor CVs and cover letters, and track every application. Runs entirely in your browser.">
+  <link rel="canonical" href="https://mikem9693.github.io/in-browser-job-search/">
+  <!-- How the link looks when shared. No preview image yet: when one is
+       added, add og:image tags and change twitter:card to summary_large_image. -->
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Mike Morris">
+  <meta property="og:locale" content="en_GB">
+  <meta property="og:title" content="Application Tracker">
+  <meta property="og:description" content="Score jobs against your profile, tailor CVs and cover letters, and track every application. Runs entirely in your browser.">
+  <meta property="og:url" content="https://mikem9693.github.io/in-browser-job-search/">
+  <meta name="twitter:card" content="summary">
+  <meta name="theme-color" content="#0B1B3F">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <link rel="stylesheet" href="css/print.css" media="print">
@@ -20,12 +31,12 @@
   <header class="site-header">
     <a class="brand" href="#help">Application Tracker</a>
     <nav class="site-nav" aria-label="Main">
+      <a href="https://mikem9693.github.io/">Main site</a>
       <a href="#help" data-view="help">How to use</a>
       <a href="#profile" data-view="profile">Profile</a>
       <a href="#new-job" data-view="new-job">New job</a>
       <a href="#tracker" data-view="tracker">Tracker</a>
       <a href="#settings" data-view="settings">Settings</a>
-      <a href="https://mikem9693.github.io/">Main site</a>
     </nav>
   </header>
 
@@ -299,6 +310,7 @@
       <p class="intro">Five steps from your first visit to your first offer. Everything stays in this browser, so you can stop and come back at any time.</p>
 
       <section class="narrow" aria-labelledby="help-start">
+        <p class="label">Setup</p>
         <h2 id="help-start">Before you start</h2>
         <p>If your browser asks whether this site may use persistent storage, choose <strong>Allow</strong>. Without it, the browser may delete your data when space runs low.</p>
         <p>You need an Anthropic API key:</p>
@@ -311,7 +323,7 @@
       </section>
 
       <section class="narrow" aria-labelledby="help-profile">
-        <p class="label">Step 1 · Your details</p>
+        <p class="label">Step 1 of 5</p>
         <h2 id="help-profile">Fill in your profile</h2>
         <p>Claude only knows what is in your <a href="#profile">profile</a>, so the more detail you give, the better your scores and documents.</p>
         <ul>
@@ -324,18 +336,18 @@
       </section>
 
       <section class="narrow" aria-labelledby="help-score">
-        <p class="label">Step 2 · Score a role</p>
+        <p class="label">Step 2 of 5</p>
         <h2 id="help-score">Score a job</h2>
         <ol>
           <li>Open <a href="#new-job">New job</a> and paste the whole advert, including the requirements.</li>
           <li>Choose <strong>Score this role</strong>. It usually takes a few seconds.</li>
           <li>Read the score from 0 to 100, the summary, where you match and where the gaps are. Correct the company or job title if Claude got them wrong.</li>
         </ol>
-        <p>Roles below your <strong>Score threshold</strong> (55 as default) show only the score and summary, because they are probably not worth applying for. Choose <strong>Clear</strong> to move on to the next one.</p>
+        <p>Roles below your <strong>Score threshold</strong> (55 unless you change it) show only the score and summary, because they are probably not worth applying for. Choose <strong>Clear</strong> to move on to the next one.</p>
       </section>
 
       <section class="narrow" aria-labelledby="help-documents">
-        <p class="label">Step 3 · Tailor and approve</p>
+        <p class="label">Step 3 of 5</p>
         <h2 id="help-documents">Create your CV and cover letter</h2>
         <ol>
           <li>After scoring, choose <strong>Create CV and letter</strong>, <strong>CV only</strong> or <strong>Cover letter only</strong>. Each document can take up to a minute.</li>
@@ -347,14 +359,14 @@
       </section>
 
       <section class="narrow" aria-labelledby="help-apply">
-        <p class="label">Step 4 · Apply</p>
+        <p class="label">Step 4 of 5</p>
         <h2 id="help-apply">Apply and mark it</h2>
         <p>Send the application yourself: the app never applies on your behalf. Then choose <strong>Next stage</strong> on its row in the <a href="#tracker">Tracker</a>. Its status changes from Draft to Applied, and the days since you applied start counting.</p>
         <p>Applied somewhere without using the app? Choose <strong>Add application manually</strong> in the Tracker.</p>
       </section>
 
       <section class="narrow" aria-labelledby="help-track">
-        <p class="label">Step 5 · Track and learn</p>
+        <p class="label">Step 5 of 5</p>
         <h2 id="help-track">Track and learn</h2>
         <p>Each application moves through the same stages. Choose <strong>Next stage</strong> on its row as it moves on:</p>
         <ol>
@@ -372,6 +384,7 @@
       </section>
 
       <section class="narrow" aria-labelledby="help-backup">
+        <p class="label">Your data</p>
         <h2 id="help-backup">Keep your data safe</h2>
         <p>Your data lives only in this browser. Clearing site data or resetting the browser deletes it, and there is no copy anywhere else.</p>
         <ul>
@@ -384,6 +397,7 @@
       </section>
 
       <section class="narrow" aria-labelledby="help-problems">
+        <p class="label">Troubleshooting</p>
         <h2 id="help-problems">If something goes wrong</h2>
         <ul>
           <li><strong>"Your API key was rejected":</strong> check the key in Settings. It should start with "sk-ant-".</li>
