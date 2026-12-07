@@ -2,6 +2,8 @@
 
 In-browser job search has no server and no accounts. This page explains exactly what is stored, where, and what is sent to whom.
 
+Last updated: 7 December 2026.
+
 ## What is stored, and where
 
 Everything is stored in your own browser, in IndexedDB, for the web address you opened the app from:
@@ -10,7 +12,7 @@ Everything is stored in your own browser, in IndexedDB, for the web address you 
 - **Your applications:** job descriptions, scores, CVs, cover letters, statuses and notes.
 - **Your settings:** including your Anthropic API key, if you add one.
 
-Nobody else can see this data, including the app's author. It stays until you delete it (by clearing this site's data in your browser) or the browser deletes it (for example, Safari after 7 days without a visit).
+Nobody else can see this data, including the app's author. It stays until you delete it (by clearing this site's data in your browser) or the browser deletes it. Safari deletes it after 7 days without a visit, and other browsers may delete it when space runs low. If your browser asks whether this site may use persistent storage, choose Allow to prevent that. The line at the bottom of each page shows whether your data is protected.
 
 ## What is sent to Anthropic, and when
 
@@ -25,8 +27,6 @@ Only when you press a button that asks Claude to do something:
 Your contact details (the "Contact details" profile field) are never sent: the app adds them to your printed documents itself.
 
 Requests go directly from your browser to `api.anthropic.com` using your own API key. Anthropic's handling of API data is described in its [privacy policy](https://www.anthropic.com/legal/privacy) and [commercial terms](https://www.anthropic.com/legal/commercial-terms).
-
-In mock mode, nothing is sent to Anthropic.
 
 ## Visit counting
 
@@ -60,3 +60,7 @@ Anyone with access to your browser profile could read the stored key, so use a k
 ## Backups
 
 Export creates a file on your computer. It never leaves your computer unless you move it. Keep it somewhere safe: it contains your profile and applications.
+
+## Questions
+
+If you have a question about privacy, or think something here is wrong, [open an issue on GitHub](https://github.com/mikem9693/in-browser-job-search/issues).

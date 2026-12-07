@@ -100,7 +100,6 @@ export function buildScoringRequest(profile, settings, jobDescription) {
     messages: [{ role: 'user', content: `<job_description>\n${jobDescription.trim()}\n</job_description>` }],
     maxTokens: OUTPUT_LIMIT,
     outputSchema: SCORING_SCHEMA,
-    purpose: 'score',
   };
 }
 
@@ -198,6 +197,5 @@ export function buildWritingRequest(type, profile, settings, application) {
     // limit. You pay only for tokens used, so a generous ceiling costs nothing extra.
     maxTokens: OUTPUT_LIMIT,
     outputSchema: type === 'cv' ? CV_SCHEMA : LETTER_SCHEMA,
-    purpose: type,
   };
 }

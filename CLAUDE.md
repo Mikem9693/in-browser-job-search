@@ -46,6 +46,6 @@ The owner, Mike, is learning to code through this project. Helping him understan
 
 ## Never
 
-- Put real personal data (Mike's CV, key or applications) in the repository, tests or mock data. Use fictional data, like the sample answers in `js/mock-data.js`.
+- Put real personal data (Mike's CV, key or applications) in the repository, tests or mock data. Use fictional data in tests.
 - Submit applications on the user's behalf.
 - Add features that send user data anywhere other than the Claude API.

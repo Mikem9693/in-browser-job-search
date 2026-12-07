@@ -48,10 +48,9 @@ js/db.js              The ONLY file that touches IndexedDB
 js/dom.js             Helpers for building page elements safely (no innerHTML)
 js/profile.js         Profile form, built from PROFILE_FIELDS
 js/settings.js        M2: API key, threshold, models, options
-js/api.js             M2: the ONLY file that calls the Claude API (plus mock mode)
+js/api.js             M2: the ONLY file that calls the Claude API
 js/prompts.js         M2/M3: prompt templates and request builders
 js/parse.js           M2: turns Claude's reply into checked data
-js/mock-data.js       M2: canned responses for testing without a key
 js/newjob.js          M2: paste a job, score it, show the result
 js/documents.js       M3: generate, edit, approve and export CV and letter
 js/doc-editor.js      M3: editing form and print preview for CV and letter sections
@@ -79,7 +78,7 @@ docs/                 spec.md, build-plan.md
 ```
 id                  crypto.randomUUID()
 createdAt           ISO date-time
-appliedAt           ISO date, set by "Mark as applied" (null for drafts)
+appliedAt           ISO date, set by Next stage from Draft (null for drafts)
 company, jobTitle   strings
 link                string or ""
 jobDescription      full pasted text
@@ -90,9 +89,12 @@ gaps                [{ requirement, note }]
 cv                  { sections, approved, approvedAt } or null
 letter              { sections, approved, approvedAt } or null
 appliedVia          "Direct application" (default) or free text
-status              Draft | Waiting | Closed | Passed sift | Interview | Rejected | Offer | Withdrawn
+status              Draft | Applied | Passed sift | Assessment | Interviewing | Offer | Accepted
+                    | Rejected | Withdrawn   (see js/stages.js; changed 6 Dec 2026, DB_VERSION 2)
+endStage            for Rejected and Withdrawn: the stage it ended at, otherwise ""
+noReply             true if the app rejected it after closeAfterDays with no reply
 statusSetBy         "app" | "user"
-passedSift          "Yes" | "No" | ""
+passedSift          removed 6 Dec 2026: the stage reached replaces it
 notes               string
 createdManually     true | false
 ```
@@ -132,6 +134,7 @@ Built: page layout matching the portfolio site, view switching by address hash, 
    - Friendly messages for: no key, 401 (key rejected), 429 (rate limit), 529 or 5xx (Claude busy, try again), network failure (offline).
    - Never log the key, request headers or full request body to the console.
    - **Mock mode:** if on, return a canned response from `js/mock-data.js` after a short delay, without calling the network. Used for testing and, later, the demo.
+     - **Removed 6 Dec 2026** at Mike's request, with the toggle and `js/mock-data.js`. The app now always needs a key. Checks below that mention mock mode no longer apply.
 3. **Prompts (`js/prompts.js`)**
    - `buildScoringRequest(profile, settings, jobDescription)` using the scoring prompt in the spec. The app fills `{threshold}` and the profile fields; empty profile sections are left out rather than sent blank.
 4. **New job view (`js/newjob.js`)**
@@ -265,6 +268,8 @@ Topics: print stylesheets and `@media print`; why approval resets after edits; w
    - List of applications: company, job title, score, status, applied date, days since applied.
    - Filter by status (default: everything except Withdrawn). Sort by applied date (newest first) or score.
    - Select an application to open its detail: job description, link, score details, documents (open in the editor from M3), and editable status, passed sift, applied via and notes.
+**Changed 6 Dec 2026:** statuses now follow the cycle in `js/stages.js` (Draft, Applied, Passed sift, Assessment, Interviewing, Offer, Accepted, plus Rejected and Withdrawn with the stage they ended at). Each tracker row has **Next stage** and **Rejected** buttons. Closed became "Rejected at Applied (no reply)", and the passed sift field was removed. Old records are converted by `migrateRecord` in the DB_VERSION 2 upgrade and when importing format 1 backups. The original rules below are kept for history.
+
 2. **Mark as applied:** on Draft records. Sets `appliedAt` to today, status Waiting, `statusSetBy: "app"`.
 3. **User status changes:** choosing Interview, Rejected, Offer or Withdrawn sets `statusSetBy: "user"`. Interview or Offer sets passed sift to Yes; Rejected leaves it for the user to choose.
 4. **Automatic rules (`js/status-rules.js`)**, written as pure functions with no storage or page access:
@@ -337,7 +342,7 @@ Topics: why the export has a format version; why the key is excluded by default;
 ### Build
 
 1. **Demo mode:** a **Try with demo data** button for visitors without an API key. Uses a separate IndexedDB database (`in-browser-job-search-demo`) so demo data never mixes with real data, a fictional profile, a few fictional applications, and mock AI responses. A clear banner shows demo mode is on, with **Exit demo**. This lets a recruiter try the tool in seconds.
-   - **Removed 6 Dec 2026** at Mike's request. Mock mode (Settings > Advanced) remains the way to try the app without a key. The steps and checks below that mention the demo no longer apply.
+   - **Removed 6 Dec 2026** at Mike's request. Mock mode was removed on the same day, so the app now always needs an API key. The steps and checks below that mention the demo no longer apply.
 2. **Self-host fonts:** download Space Grotesk and IBM Plex Mono (both under the SIL Open Font License) as `.woff2` into `fonts/`, load with `@font-face`, remove the Google Fonts link. No third-party requests until the user calls Claude.
 3. **Content Security Policy:** a `<meta http-equiv="Content-Security-Policy">` allowing scripts, styles and fonts only from the site itself, and network connections only to `api.anthropic.com`. This limits what any injected code could do with the stored key. Note: it will stop Live Server's automatic reload, so add it last and check the app still works.
 4. **Accessibility pass:** everything works by keyboard; every field has a label; focus is always visible; status messages are announced; colour contrast checked; text resizes to 200% without breaking.

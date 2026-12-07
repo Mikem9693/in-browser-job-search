@@ -70,11 +70,27 @@ async function showStorageStatus() {
   }
 }
 
+function showStartupProblem(text) {
+  const box = document.getElementById('startup-problem');
+  box.textContent = text;
+  box.hidden = false;
+}
+
 async function start() {
-  initDocuments();
-  initTracker();
-  initBackup();
-  await Promise.all([initProfile(), initSettings(), initNewJob(), updateStatuses()]);
+  document.addEventListener('storage-outdated', () => showStartupProblem(
+    'This app was updated in another tab. Reload this page to keep working.'));
+  try {
+    initDocuments();
+    initTracker();
+    initBackup();
+    await Promise.all([initProfile(), initSettings(), initNewJob(), updateStatuses()]);
+  } catch (error) {
+    // Show the page anyway, with a message, rather than a blank screen.
+    console.error(error);
+    showStartupProblem(error.message === 'blocked'
+      ? 'The app needs to update its storage, but another tab or window still has it open. Close every other tab with this app in it, then reload this page.'
+      : 'Part of the app could not start. Press Ctrl + Shift + R to reload with fresh files. If this keeps happening, check that your browser allows this site to store data.');
+  }
   window.addEventListener('hashchange', showViewFromHash);
   // A tab can stay open for days. When it is looked at again, the date may
   // have changed, so the rules run again.

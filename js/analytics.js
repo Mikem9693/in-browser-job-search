@@ -3,6 +3,7 @@
 // renderAnalytics draws the numbers with plain HTML and CSS bars.
 
 import { el } from './dom.js';
+import { STAGES, ENDINGS, FINISHED, reached } from './stages.js';
 
 export const BANDS = [
   { label: 'Under 55', min: 0, max: 54 },
@@ -15,28 +16,39 @@ export const BANDS = [
 // Below this many applications, a band's rate is mostly luck.
 export const MIN_SAMPLE = 5;
 
-// An application reached interview if it is at Interview or Offer now.
-const reachedInterview = (app) => app.status === 'Interview' || app.status === 'Offer';
+// An application reached interview if it got to Interviewing or beyond,
+// including ones rejected or withdrawn after that.
+const reachedInterview = (app) => reached(app, 'Interviewing');
 
 const percent = (part, whole) => (whole ? Math.round((part / whole) * 100) : 0);
 
 export function computeAnalytics(applications) {
-  const applied = applications.filter((app) => app.status !== 'Draft');
+  // Everything that was sent: Drafts, and Drafts withdrawn before sending,
+  // never reached Applied.
+  const applied = applications.filter((app) => reached(app, 'Applied'));
   const count = (test) => applied.filter(test).length;
 
   const totals = {
     applied: applied.length,
-    waiting: count((app) => app.status === 'Waiting'),
+    inProgress: count((app) => !FINISHED.includes(app.status)),
     interviews: count(reachedInterview),
-    offers: count((app) => app.status === 'Offer'),
+    offers: count((app) => reached(app, 'Offer')),
   };
 
-  const funnel = [
-    { label: 'Applied', count: totals.applied },
-    { label: 'Passed sift', count: count((app) => app.passedSift === 'Yes') },
-    { label: 'Interview', count: totals.interviews },
-    { label: 'Offer', count: totals.offers },
-  ].map((step) => ({ ...step, percent: percent(step.count, totals.applied) }));
+  // How many got at least as far as each stage.
+  const funnel = STAGES.slice(1)
+    .map((stage) => ({ label: stage, count: count((app) => reached(app, stage)) }))
+    .map((step) => ({ ...step, percent: percent(step.count, totals.applied) }));
+
+  // Where applications ended, for example "Rejected at Assessment".
+  const endings = ENDINGS.flatMap((ending) => STAGES.map((stage) => {
+    const ended = applications.filter((app) => app.status === ending && app.endStage === stage);
+    return {
+      label: `${ending} at ${stage}`,
+      count: ended.length,
+      noReply: ended.filter((app) => app.noReply).length,
+    };
+  })).filter((row) => row.count > 0);
 
   const bands = BANDS.map((band) => {
     const inBand = applied.filter((app) => app.score !== null && app.score >= band.min && app.score <= band.max);
@@ -56,7 +68,7 @@ export function computeAnalytics(applications) {
   const leadIndex = best > 0 ? bands.findIndex((b) => !b.tooFew && b.rate === best) : -1;
   bands.forEach((band, i) => { band.lead = i === leadIndex; });
 
-  return { totals, funnel, bands };
+  return { totals, funnel, bands, endings };
 }
 
 // ----- Drawing -----
@@ -81,7 +93,7 @@ function stat(label, value, lead = false) {
 }
 
 export function renderAnalytics(container, applications) {
-  const { totals, funnel, bands } = computeAnalytics(applications);
+  const { totals, funnel, bands, endings } = computeAnalytics(applications);
   if (!totals.applied) {
     container.replaceChildren();
     return;
@@ -90,13 +102,18 @@ export function renderAnalytics(container, applications) {
     el('h2', { id: 'analytics-heading', text: 'How it is going' }),
     el('div', { className: 'stats' },
       stat('Applied', totals.applied, true),
-      stat('Waiting', totals.waiting),
+      stat('In progress', totals.inProgress),
       stat('Interviews', totals.interviews),
       stat('Offers', totals.offers)),
     el('div', { className: 'analytics-columns' },
       el('div', {},
-        el('h3', { text: 'From application to offer' }),
-        ...funnel.map((step) => bar(step.label, `${step.count} (${step.percent}%)`, step.percent))),
+        el('h3', { text: 'From application to acceptance' }),
+        el('p', { className: 'hint', text: 'Each stage counts every application that got at least that far.' }),
+        ...funnel.map((step) => bar(step.label, `${step.count} (${step.percent}%)`, step.percent)),
+        endings.length ? el('h3', { text: 'Where applications ended' }) : null,
+        endings.length ? el('ul', { className: 'endings' }, ...endings.map((row) => el('li', {},
+          el('span', { text: row.label }),
+          el('span', { className: 'ending-count', text: row.noReply ? `${row.count} (${row.noReply} no reply)` : String(row.count) })))) : null),
       el('div', {},
         el('h3', { text: 'Interview rate by score' }),
         el('p', { className: 'hint', text: `Shows whether higher scores lead to more interviews. Bands with fewer than ${MIN_SAMPLE} applications are too few to judge.` }),
@@ -108,5 +125,5 @@ export function renderAnalytics(container, applications) {
           band.tooFew ? 0 : band.rate,
           band.lead,
         )))),
-    el('p', { className: 'hint', text: 'Interviews count applications now at Interview or Offer. Applications rejected after an interview count as Rejected.' })));
+    el('p', { className: 'hint', text: 'Interviews count every application that reached Interviewing, including any rejected or withdrawn after that.' })));
 }

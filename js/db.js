@@ -2,8 +2,13 @@
 // Every other file talks to storage through these functions, so if the
 // storage approach ever changes, only this file needs to change.
 
+import { migrateRecord } from './stages.js';
+
 const DB_NAME = 'in-browser-job-search';
-const DB_VERSION = 1;
+// Version history:
+//   1: the settings, profile and applications stores.
+//   2 (6 Dec 2026): application statuses follow the new cycle (stages.js).
+const DB_VERSION = 2;
 
 let dbPromise = null;
 
@@ -15,7 +20,7 @@ export function openDb() {
     dbPromise = new Promise((resolve, reject) => {
       const request = indexedDB.open(DB_NAME, DB_VERSION);
 
-      request.onupgradeneeded = () => {
+      request.onupgradeneeded = (event) => {
         const db = request.result;
         // keyPath names the property that uniquely identifies each record.
         if (!db.objectStoreNames.contains('settings')) {
@@ -27,9 +32,37 @@ export function openDb() {
         if (!db.objectStoreNames.contains('applications')) {
           db.createObjectStore('applications', { keyPath: 'id' });
         }
+        // From version 1: convert every saved application to the new
+        // statuses. This runs inside the upgrade, so if it fails nothing
+        // is changed and the database stays at version 1.
+        if (event.oldVersion === 1) {
+          const store = request.transaction.objectStore('applications');
+          store.openCursor().onsuccess = (cursorEvent) => {
+            const cursor = cursorEvent.target.result;
+            if (!cursor) return;
+            cursor.update(migrateRecord(cursor.value));
+            cursor.continue();
+          };
+        }
       };
 
-      request.onsuccess = () => resolve(request.result);
+      // Another tab still has the old version open, so the browser will not
+      // upgrade until it closes. Say so instead of waiting silently.
+      request.onblocked = () => {
+        dbPromise = null;
+        reject(new Error('blocked'));
+      };
+      request.onsuccess = () => {
+        const db = request.result;
+        // If a newer version opens in another tab, step aside so it can
+        // upgrade, and ask the user to reload this one.
+        db.onversionchange = () => {
+          db.close();
+          dbPromise = null;
+          document.dispatchEvent(new CustomEvent('storage-outdated'));
+        };
+        resolve(db);
+      };
       request.onerror = () => reject(request.error);
     });
   }

@@ -4,15 +4,19 @@
 
 import { getAll, replaceAll } from './db.js';
 import { saveSetting, loadSettings } from './settings.js';
-import { STATUSES, listApplications } from './applications.js';
+import { listApplications } from './applications.js';
+import { STATUSES, V1_STATUSES, migrateRecord } from './stages.js';
 import { localIsoDate } from './status-rules.js';
 import { el, setText } from './dom.js';
 
 const APP_ID = 'in-browser-job-search';
-// Raise this if the backup's structure changes, and teach importBackup to
+// Raise this if the backup's structure changes, and teach the import to
 // read the older versions. Old backups must always stay readable.
-const FORMAT_VERSION = 1;
-const SUPPORTED_VERSIONS = [1];
+//   1: the first format.
+//   2 (6 Dec 2026): new application statuses. Format 1 files are converted
+//      with migrateRecord when imported.
+const FORMAT_VERSION = 2;
+const SUPPORTED_VERSIONS = [1, 2];
 
 const REMINDER_DAYS = 7;
 const REMINDER_APPLICATIONS = 10;
@@ -41,8 +45,9 @@ export function validateBackup(data) {
   const damaged = () => new BackupProblem('This backup file is damaged and cannot be imported. Try an earlier backup.');
   if (!Array.isArray(data.settings) || !data.settings.every((r) => isObject(r) && isString(r.key))) throw damaged();
   if (!Array.isArray(data.profile) || !data.profile.every((r) => isObject(r) && isString(r.section) && isString(r.text))) throw damaged();
+  const statuses = data.formatVersion === 1 ? V1_STATUSES : STATUSES;
   if (!Array.isArray(data.applications)
-    || !data.applications.every((r) => isObject(r) && isString(r.id) && STATUSES.includes(r.status))) throw damaged();
+    || !data.applications.every((r) => isObject(r) && isString(r.id) && statuses.includes(r.status))) throw damaged();
   return {
     applications: data.applications.length,
     profileSections: data.profile.filter((r) => r.text.trim()).length,
@@ -110,7 +115,8 @@ async function importBackupData(data) {
   if (!backupHasKey && apiKey) settings.push({ key: 'apiKey', value: apiKey });
   settings.push({ key: 'lastExportAt', value: data.exportedAt || new Date().toISOString() });
 
-  await replaceAll({ settings, profile: data.profile, applications: data.applications });
+  // migrateRecord leaves records already in the new format unchanged.
+  await replaceAll({ settings, profile: data.profile, applications: data.applications.map(migrateRecord) });
   // Every view shows stored data, so a fresh start is the simplest way to
   // make sure nothing on screen is out of date.
   window.location.hash = '#tracker';

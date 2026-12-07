@@ -487,6 +487,35 @@ h3 {
   gap: 0 1.5rem;
 }
 
+/* Status, Ended at, Applied on and Applied via on one line. Labels sit
+   on one line and boxes line up underneath; hints go below the row. */
+.field-row {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  gap: 0 1.5rem;
+  align-items: end;
+}
+.field-row .field { margin-bottom: 0.5rem; }
+.field-row-hint { margin: 0 0 1.75rem; }
+
+/* Next stage and Rejected: on each tracker row and in the detail view */
+.stage-buttons { display: flex; gap: 0.5rem; }
+td.actions { padding-right: 0; }
+td.actions .stage-buttons { justify-content: flex-end; white-space: nowrap; }
+.detail-stage { margin: 0 0 2rem; }
+.detail-stage .hint { margin: 0 0 0.75rem; }
+
+/* Where applications ended: label left, count right */
+.endings { margin: 0; padding: 0; list-style: none; }
+.endings li {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 0.25rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.ending-count { font-family: var(--mono); font-size: 0.8rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+
 .summary { font-size: 1.15rem; }
 
 .reasons {
@@ -729,11 +758,12 @@ td {
 
 .status { font-family: var(--mono); font-size: 0.8rem; }
 .status-draft { color: var(--heading); }
-.status-waiting,
+.status-applied,
 .status-passed-sift,
-.status-interview { color: var(--text); }
-.status-offer { color: var(--accent); }
-.status-closed,
+.status-assessment,
+.status-interviewing { color: var(--text); }
+.status-offer,
+.status-accepted { color: var(--accent); }
 .status-rejected,
 .status-withdrawn { color: var(--muted); }
 

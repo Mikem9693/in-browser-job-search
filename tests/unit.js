@@ -1,7 +1,8 @@
 // unit.js: tiny test runner. Each test is a name and a function that
 // throws if something is wrong. No libraries needed.
 
-import { applyStatusRules, applyUserStatus, markApplied, daysBetween, localIsoDate } from '../js/status-rules.js';
+import { applyStatusRules, applyUserStatus, advance, daysBetween, localIsoDate } from '../js/status-rules.js';
+import { nextStage, migrateRecord, stageReached } from '../js/stages.js';
 import { calculateCompleteness, PROFILE_FIELDS } from '../js/profile.js';
 import { parseJsonReply, checkScoreResult, clampScore } from '../js/parse.js';
 import { computeAnalytics } from '../js/analytics.js';
@@ -22,75 +23,127 @@ function assertThrows(fn) {
   throw new Error('expected an error, but none was thrown');
 }
 
-// A Waiting application that the app is in charge of.
-const waiting = (appliedAt, extra = {}) => ({
-  id: 'x', status: 'Waiting', statusSetBy: 'app', appliedAt, passedSift: '', ...extra,
+// An Applied application that the app is in charge of.
+const applied = (appliedAt, extra = {}) => ({
+  id: 'x', status: 'Applied', statusSetBy: 'app', appliedAt, endStage: '', noReply: false, ...extra,
 });
 
-// ----- Status rules -----
+// ----- No-reply rule -----
 
-test('exactly 14 days: closes', () => {
-  const changed = applyStatusRules([waiting('2026-11-20')], '2026-12-04', 14);
+test('exactly 14 days: Rejected at Applied, no reply', () => {
+  const changed = applyStatusRules([applied('2026-11-20')], '2026-12-04', 14);
   assertEqual(changed.length, 1);
-  assertEqual(changed[0].status, 'Closed');
-  assertEqual(changed[0].passedSift, 'No');
+  assertEqual([changed[0].status, changed[0].endStage, changed[0].noReply], ['Rejected', 'Applied', true]);
 });
 
-test('13 days: stays Waiting', () => {
-  assertEqual(applyStatusRules([waiting('2026-11-21')], '2026-12-04', 14), []);
+test('13 days: stays Applied', () => {
+  assertEqual(applyStatusRules([applied('2026-11-21')], '2026-12-04', 14), []);
 });
 
-test('status set by the user: never changed', () => {
-  assertEqual(applyStatusRules([waiting('2026-01-01', { statusSetBy: 'user' })], '2026-12-04', 14), []);
+test('Applied set by the user: never changed', () => {
+  assertEqual(applyStatusRules([applied('2026-01-01', { statusSetBy: 'user' })], '2026-12-04', 14), []);
 });
 
-test('Draft records: never changed', () => {
-  assertEqual(applyStatusRules([waiting('2026-01-01', { status: 'Draft' })], '2026-12-04', 14), []);
+test('later stages and Drafts: never changed', () => {
+  const old = '2026-01-01';
+  assertEqual(applyStatusRules([
+    applied(old, { status: 'Draft' }), applied(old, { status: 'Passed sift' }), applied(old, { status: 'Interviewing' }),
+  ], '2026-12-04', 14), []);
 });
 
 test('missing appliedAt: never changed', () => {
-  assertEqual(applyStatusRules([waiting(null), waiting(undefined), waiting('')], '2026-12-04', 14), []);
+  assertEqual(applyStatusRules([applied(null), applied(undefined), applied('')], '2026-12-04', 14), []);
 });
 
 test('only changed records are returned, as copies', () => {
-  const old = waiting('2026-10-01');
-  const changed = applyStatusRules([old, waiting('2026-12-01')], '2026-12-04', 14);
+  const old = applied('2026-10-01');
+  const changed = applyStatusRules([old, applied('2026-12-01')], '2026-12-04', 14);
   assertEqual(changed.length, 1);
-  assertEqual(old.status, 'Waiting', 'original untouched:');
+  assertEqual(old.status, 'Applied', 'original untouched:');
 });
 
 test('custom closeAfterDays is respected', () => {
-  assertEqual(applyStatusRules([waiting('2026-11-27')], '2026-12-04', 7).length, 1);
-  assertEqual(applyStatusRules([waiting('2026-11-28')], '2026-12-04', 7).length, 0);
+  assertEqual(applyStatusRules([applied('2026-11-27')], '2026-12-04', 7).length, 1);
+  assertEqual(applyStatusRules([applied('2026-11-28')], '2026-12-04', 7).length, 0);
 });
 
-test('Mark as applied: Waiting, today, set by app', () => {
-  const next = markApplied({ status: 'Draft', appliedAt: null, statusSetBy: 'app' }, '2026-12-04');
-  assertEqual([next.status, next.appliedAt, next.statusSetBy], ['Waiting', '2026-12-04', 'app']);
+// ----- Next stage -----
+
+test('next stage follows the cycle', () => {
+  assertEqual(['Draft', 'Applied', 'Passed sift', 'Assessment', 'Interviewing', 'Offer'].map(nextStage),
+    ['Applied', 'Passed sift', 'Assessment', 'Interviewing', 'Offer', 'Accepted']);
 });
 
-test('user chooses Interview: set by user, passed sift Yes', () => {
-  const next = applyUserStatus(waiting('2026-12-01'), 'Interview');
-  assertEqual([next.statusSetBy, next.passedSift], ['user', 'Yes']);
+test('finished applications have no next stage', () => {
+  assertEqual(['Accepted', 'Rejected', 'Withdrawn', 'Unknown'].map(nextStage), [null, null, null, null]);
 });
 
-test('user chooses Passed sift: set by user, passed sift Yes', () => {
-  const next = applyUserStatus(waiting('2026-12-01'), 'Passed sift');
-  assertEqual([next.status, next.statusSetBy, next.passedSift], ['Passed sift', 'user', 'Yes']);
+test('Next stage from Draft: Applied today, under the no-reply rule', () => {
+  const next = advance({ status: 'Draft', appliedAt: null, statusSetBy: 'app' }, '2026-12-04');
+  assertEqual([next.status, next.appliedAt, next.statusSetBy], ['Applied', '2026-12-04', 'app']);
 });
 
-test('Passed sift is never closed automatically', () => {
-  const sifted = applyUserStatus(waiting('2026-11-01'), 'Passed sift');
-  assertEqual(applyStatusRules([sifted], '2026-12-04', 14).length, 0);
+test('Next stage later on: set by user, applied date kept', () => {
+  const next = advance(applied('2026-11-01'), '2026-12-04');
+  assertEqual([next.status, next.appliedAt, next.statusSetBy], ['Passed sift', '2026-11-01', 'user']);
 });
 
-test('user chooses Rejected: passed sift left alone', () => {
-  const next = applyUserStatus(waiting('2026-12-01', { passedSift: '' }), 'Rejected');
-  assertEqual([next.statusSetBy, next.passedSift], ['user', '']);
+test('Next stage on a finished application changes nothing', () => {
+  const done = applied('2026-11-01', { status: 'Accepted' });
+  assertEqual(advance(done, '2026-12-04'), done);
 });
 
-test('user chooses Waiting again: back under the app', () => {
-  assertEqual(applyUserStatus(waiting('2026-12-01', { statusSetBy: 'user', status: 'Interview' }), 'Waiting').statusSetBy, 'app');
+// ----- Ending an application -----
+
+test('Rejected records the current stage', () => {
+  const next = applyUserStatus(applied('2026-11-01', { status: 'Assessment' }), 'Rejected');
+  assertEqual([next.status, next.endStage, next.statusSetBy, next.noReply], ['Rejected', 'Assessment', 'user', false]);
+});
+
+test('Withdrawn at a chosen stage', () => {
+  assertEqual(applyUserStatus(applied('2026-11-01'), 'Withdrawn', 'Offer').endStage, 'Offer');
+});
+
+test('a manual Draft with an applied date ends at Applied', () => {
+  assertEqual(applyUserStatus({ status: 'Draft', appliedAt: '2026-12-01' }, 'Rejected').endStage, 'Applied');
+});
+
+test('correcting the stage keeps the no-reply note', () => {
+  const noReply = applied('2026-11-01', { status: 'Rejected', endStage: 'Applied', noReply: true });
+  assertEqual(applyUserStatus(noReply, 'Rejected', 'Applied').noReply, true);
+});
+
+test('moving back to a stage clears the ending', () => {
+  const next = applyUserStatus(applied('2026-11-01', { status: 'Rejected', endStage: 'Applied', noReply: true }), 'Applied');
+  assertEqual([next.status, next.endStage, next.noReply, next.statusSetBy], ['Applied', '', false, 'user']);
+});
+
+// ----- Converting old records -----
+
+test('old statuses convert to the new cycle', () => {
+  const old = (status, passedSift = '', appliedAt = '2026-11-01') => ({ id: 'x', status, passedSift, appliedAt, statusSetBy: 'app' });
+  const shape = (r) => [r.status, r.endStage, r.noReply];
+  assertEqual(shape(migrateRecord(old('Waiting'))), ['Applied', '', false]);
+  assertEqual(shape(migrateRecord(old('Closed', 'No'))), ['Rejected', 'Applied', true]);
+  assertEqual(shape(migrateRecord(old('Interview', 'Yes'))), ['Interviewing', '', false]);
+  assertEqual(shape(migrateRecord(old('Rejected', 'Yes'))), ['Rejected', 'Passed sift', false]);
+  assertEqual(shape(migrateRecord(old('Rejected', ''))), ['Rejected', 'Applied', false]);
+  assertEqual(shape(migrateRecord(old('Withdrawn', '', null))), ['Withdrawn', 'Draft', false]);
+  assertEqual(shape(migrateRecord(old('Offer', 'Yes'))), ['Offer', '', false]);
+});
+
+test('conversion removes passedSift and keeps everything else', () => {
+  const converted = migrateRecord({ id: 'x', status: 'Waiting', passedSift: 'No', company: 'Acme', notes: 'n' });
+  assertEqual(['passedSift' in converted, converted.company, converted.notes], [false, 'Acme', 'n']);
+});
+
+test('conversion is safe to run twice', () => {
+  const once = migrateRecord({ id: 'x', status: 'Rejected', passedSift: 'Yes', appliedAt: '2026-11-01' });
+  assertEqual(migrateRecord(once), once);
+});
+
+test('stage reached: endings use the stage they ended at', () => {
+  assertEqual([stageReached({ status: 'Offer' }), stageReached({ status: 'Rejected', endStage: 'Assessment' })], ['Offer', 'Assessment']);
 });
 
 // ----- Dates -----
@@ -164,17 +217,17 @@ test('broken list items are dropped, good ones kept', () => {
 
 // A small hand-counted data set.
 const sample = [
-  { status: 'Draft', score: 90, passedSift: '' },
-  { status: 'Waiting', score: 60, passedSift: '' },
-  { status: 'Closed', score: 50, passedSift: 'No' },
-  { status: 'Interview', score: 80, passedSift: 'Yes' },
-  { status: 'Offer', score: 88, passedSift: 'Yes' },
-  { status: 'Rejected', score: 78, passedSift: 'Yes' },
-  { status: 'Withdrawn', score: null, passedSift: '' },
+  { status: 'Draft', score: 90 },
+  { status: 'Applied', score: 60 },
+  { status: 'Rejected', endStage: 'Applied', noReply: true, score: 50 },
+  { status: 'Interviewing', score: 80 },
+  { status: 'Offer', score: 88 },
+  { status: 'Rejected', endStage: 'Interviewing', score: 78 },
+  { status: 'Withdrawn', endStage: 'Passed sift', score: null },
 ];
 
 test('totals exclude Drafts', () => {
-  assertEqual(computeAnalytics(sample).totals, { applied: 6, waiting: 1, interviews: 2, offers: 1 });
+  assertEqual(computeAnalytics(sample).totals, { applied: 6, inProgress: 3, interviews: 3, offers: 1 });
 });
 
 test('score bands: no lead when every band is too few to judge', () => {
@@ -183,26 +236,37 @@ test('score bands: no lead when every band is too few to judge', () => {
 
 test('score bands: the best judgeable rate leads', () => {
   const apps = [
-    ...Array.from({ length: 5 }, (_, i) => ({ status: i < 1 ? 'Interview' : 'Closed', score: 60, passedSift: '' })),
-    ...Array.from({ length: 5 }, (_, i) => ({ status: i < 3 ? 'Interview' : 'Closed', score: 80, passedSift: '' })),
+    ...Array.from({ length: 5 }, (_, i) => ({ status: i < 1 ? 'Interviewing' : 'Applied', score: 60 })),
+    ...Array.from({ length: 5 }, (_, i) => ({ status: i < 3 ? 'Interviewing' : 'Applied', score: 80 })),
   ];
   assertEqual(computeAnalytics(apps).bands.map((b) => b.lead), [false, false, false, true, false]);
 });
 
-test('funnel counts and percentages', () => {
-  assertEqual(computeAnalytics(sample).funnel.map((s) => [s.count, s.percent]), [[6, 100], [3, 50], [2, 33], [1, 17]]);
+test('funnel: how many got at least as far as each stage', () => {
+  // Applied 6, Passed sift 4, Assessment 3, Interviewing 3, Offer 1, Accepted 0
+  assertEqual(computeAnalytics(sample).funnel.map((s) => [s.label, s.count]),
+    [['Applied', 6], ['Passed sift', 4], ['Assessment', 3], ['Interviewing', 3], ['Offer', 1], ['Accepted', 0]]);
+  assertEqual(computeAnalytics(sample).funnel[1].percent, 67);
+});
+
+test('where applications ended, with no-reply counts', () => {
+  assertEqual(computeAnalytics(sample).endings, [
+    { label: 'Rejected at Applied', count: 1, noReply: 1 },
+    { label: 'Rejected at Interviewing', count: 1, noReply: 0 },
+    { label: 'Withdrawn at Passed sift', count: 1, noReply: 0 },
+  ]);
 });
 
 test('score bands: counts, rates and "too few"', () => {
   const bands = computeAnalytics(sample).bands;
   assertEqual(bands.map((b) => b.count), [1, 1, 0, 2, 1]);
-  assertEqual(bands[3].interviews, 1);
-  assertEqual(bands[3].rate, 50);
+  assertEqual(bands[3].interviews, 2);
+  assertEqual(bands[3].rate, 100);
   assertEqual(bands.every((b) => b.tooFew), true);
 });
 
 test('a band with 5 applications is judged', () => {
-  const five = Array.from({ length: 5 }, (_, i) => ({ status: i < 2 ? 'Interview' : 'Closed', score: 70, passedSift: '' }));
+  const five = Array.from({ length: 5 }, (_, i) => ({ status: i < 2 ? 'Interviewing' : 'Applied', score: 70 }));
   const band = computeAnalytics(five).bands[2];
   assertEqual([band.tooFew, band.rate], [false, 40]);
 });
@@ -223,6 +287,15 @@ const goodBackup = () => ({
 test('a good backup is accepted with counts', () => {
   const counts = validateBackup(goodBackup());
   assertEqual([counts.applications, counts.profileSections, counts.hasKey], [1, 1, false]);
+});
+
+test('a format 2 backup with the new statuses is accepted', () => {
+  const v2 = { ...goodBackup(), formatVersion: 2, applications: [{ id: 'a', status: 'Interviewing' }, { id: 'b', status: 'Rejected', endStage: 'Applied' }] };
+  assertEqual(validateBackup(v2).applications, 2);
+});
+
+test('format 2 does not accept the old statuses', () => {
+  assertThrows(() => validateBackup({ ...goodBackup(), formatVersion: 2 }));
 });
 
 test('a file from another app is rejected', () => {

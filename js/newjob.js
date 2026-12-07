@@ -39,8 +39,8 @@ async function findBlocker() {
   if (missingRequired.length) {
     return { text: `Before scoring, add and save these in your profile: ${missingRequired.join(', ')}.`, href: '#profile', linkText: 'Go to your profile' };
   }
-  if (!settings.apiKey && !settings.mockMode) {
-    return { text: 'Before scoring, save your Claude API key, or turn on mock mode to try the app without one.', href: '#settings', linkText: 'Go to Settings' };
+  if (!settings.apiKey) {
+    return { text: 'Before scoring, save your Claude API key.', href: '#settings', linkText: 'Go to Settings' };
   }
   if (!currentJob.jobDescription.trim()) {
     return { text: 'Paste a job description to score it.' };

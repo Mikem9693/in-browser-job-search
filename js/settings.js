@@ -11,7 +11,6 @@ export const DEFAULTS = {
   closeAfterDays: 14,
   scoringModel: 'claude-haiku-5-5',
   writingModel: 'claude-sonnet-5-5',
-  mockMode: false,
 };
 
 // The only models the app offers. A fixed list, not free text, so a typo

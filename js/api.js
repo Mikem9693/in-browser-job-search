@@ -1,16 +1,14 @@
 // api.js: the ONLY file that talks to the network.
 // Every call to Claude goes through callClaude, so the key handling,
-// error messages and mock mode live in one place.
+// and error messages live in one place.
 //
 // Security: never log the key, the request headers or the request body.
 // Errors shown to the user are built from the status code, not the request.
 
 import { loadSettings } from './settings.js';
-import { MOCK_RESPONSES } from './mock-data.js';
 
 const API_URL = 'https://api.anthropic.com/v1/messages';
 const API_VERSION = '2023-06-01';
-const MOCK_DELAY_MS = 800;
 
 // An error whose message is safe and helpful to show on the page.
 export class FriendlyError extends Error {
@@ -19,18 +17,6 @@ export class FriendlyError extends Error {
     this.name = 'FriendlyError';
     this.kind = kind;
   }
-}
-
-function wait(ms) {
-  return new Promise((resolve) => setTimeout(resolve, ms));
-}
-
-async function mockReply(purpose) {
-  await wait(MOCK_DELAY_MS);
-  const reply = MOCK_RESPONSES[purpose];
-  if (!reply) throw new FriendlyError(`Mock mode has no sample answer for "${purpose}".`, 'mock');
-  // structuredClone: hand back a copy, so callers cannot change the sample.
-  return structuredClone(reply);
 }
 
 // Claude's error responses include a short explanation. It describes the
@@ -92,15 +78,11 @@ async function send(apiKey, body) {
 }
 
 // Sends one request to Claude and returns the parsed response.
-// purpose names the sample answer to use in mock mode ("score", "cv"...).
 // outputSchema, if given, asks Claude to reply with JSON matching it.
-export async function callClaude({
-  model, system, messages, maxTokens, purpose, outputSchema, allowMock = true,
-}) {
+export async function callClaude({ model, system, messages, maxTokens, outputSchema }) {
   const settings = await loadSettings();
-  if (allowMock && settings.mockMode) return mockReply(purpose);
   if (!settings.apiKey) {
-    throw new FriendlyError('No API key saved. Add your key in Settings, or turn on mock mode.', 'no-key');
+    throw new FriendlyError('No API key saved. Add your key in Settings.', 'no-key');
   }
 
   const body = { model, max_tokens: maxTokens, messages };
@@ -130,13 +112,11 @@ export function replyText(response) {
 }
 
 // The smallest possible request: one token from the scoring model.
-// Mock mode is ignored, because the point is to check the real key.
 export async function testKey() {
   const { scoringModel } = await loadSettings();
   await callClaude({
     model: scoringModel,
     messages: [{ role: 'user', content: 'Hi' }],
     maxTokens: 1,
-    allowMock: false,
   });
 }

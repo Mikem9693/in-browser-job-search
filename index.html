@@ -7,7 +7,7 @@
        it could not load anything else or send the key anywhere. The one
        outside image allowed is the GoatCounter visit pixel: an image cannot
        run code, so it cannot reach the key. -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://YOURCODE.goatcounter.com; connect-src https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self' https://mikem9693.goatcounter.com; connect-src https://api.anthropic.com; object-src 'none'; base-uri 'none'; form-action 'none'">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>In-browser job search | Mike Morris</title>
   <meta name="description" content="Score jobs against your profile, tailor CVs and cover letters, and track every application. Runs entirely in your browser.">
@@ -29,6 +29,8 @@
   </header>
 
   <main>
+    <!-- Shown only if the app cannot start, so the page is never blank. -->
+    <div id="startup-problem" class="banner" role="alert" hidden></div>
     <!-- Backup reminder: milestone 5 -->
     <div id="backup-banner" class="banner" role="region" aria-label="Backup reminder" hidden>
       <p id="backup-banner-text"></p>
@@ -146,7 +148,7 @@
     <section class="view" id="view-tracker" data-view="tracker" hidden>
       <p class="label">Step 5 · Track and learn</p>
       <h1>Tracker</h1>
-      <p class="intro">Every application and its status. Waiting applications with no reply are closed automatically after the number of days set in Settings.</p>
+      <p class="intro">Every application and the stage it has reached. Choose Next stage as it moves on, or Rejected if it ends. Applications with no reply are marked rejected after the number of days set in Settings.</p>
 
       <div id="analytics"></div>
 
@@ -177,6 +179,7 @@
                 <th scope="col">Status</th>
                 <th scope="col">Applied</th>
                 <th scope="col" class="num">Days since</th>
+                <th scope="col"><span class="visually-hidden">Actions</span></th>
               </tr>
             </thead>
             <tbody id="tracker-rows"></tbody>
@@ -235,8 +238,8 @@
             <input type="number" id="threshold" name="threshold" min="0" max="100" step="1" aria-describedby="hint-threshold">
           </div>
           <div class="field">
-            <label for="close-after">Days before closing</label>
-            <p class="hint" id="hint-close-after">An application with no reply after this many days is marked Closed. Default 14.</p>
+            <label for="close-after">Days with no reply before rejecting</label>
+            <p class="hint" id="hint-close-after">An application still at Applied after this many days is marked Rejected at Applied (no reply). Default 14.</p>
             <input type="number" id="close-after" name="closeAfterDays" min="1" max="365" step="1" aria-describedby="hint-close-after">
           </div>
         </fieldset>
@@ -252,11 +255,6 @@
             <label for="writing-model">Writing model</label>
             <p class="hint" id="hint-writing-model">Used for CVs and cover letters. Sonnet writes well at a moderate cost; Opus costs about twice as much.</p>
             <select id="writing-model" name="writingModel" aria-describedby="hint-writing-model"></select>
-          </div>
-          <div class="field checkbox-field">
-            <input type="checkbox" id="mock-mode" name="mockMode" aria-describedby="hint-mock-mode">
-            <label for="mock-mode">Mock mode</label>
-            <p class="hint" id="hint-mock-mode">Uses sample answers instead of calling Claude. No key needed and no cost. For testing.</p>
           </div>
         </details>
 
@@ -301,8 +299,8 @@
 
       <section class="narrow" aria-labelledby="help-start">
         <h2 id="help-start">Before you start</h2>
-        <p>Just looking? In <a href="#settings">Settings</a>, open <strong>Advanced</strong> and tick <strong>Mock mode</strong>. The app then uses sample answers instead of calling Claude, so you can try every step with no API key and no cost.</p>
-        <p>To use it for real, you need an Anthropic API key:</p>
+        <p>If your browser asks whether this site may use persistent storage, choose <strong>Allow</strong>. Without it, the browser may delete your data when space runs low.</p>
+        <p>You need an Anthropic API key:</p>
         <ol>
           <li>Create a key in the <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener noreferrer">Anthropic Console</a> and add some credit.</li>
           <li>Set a monthly spending limit under <a href="https://console.anthropic.com/settings/limits" target="_blank" rel="noopener noreferrer">Limits</a>, so costs can never surprise you.</li>
@@ -350,21 +348,25 @@
       <section class="narrow" aria-labelledby="help-apply">
         <p class="label">Step 4 · Apply</p>
         <h2 id="help-apply">Apply and mark it</h2>
-        <p>Send the application yourself: the app never applies on your behalf. Then open it in the <a href="#tracker">Tracker</a> and choose <strong>Mark as applied</strong>. Its status changes from Draft to Waiting, and the days since you applied start counting.</p>
+        <p>Send the application yourself: the app never applies on your behalf. Then choose <strong>Next stage</strong> on its row in the <a href="#tracker">Tracker</a>. Its status changes from Draft to Applied, and the days since you applied start counting.</p>
         <p>Applied somewhere without using the app? Choose <strong>Add application manually</strong> in the Tracker.</p>
       </section>
 
       <section class="narrow" aria-labelledby="help-track">
         <p class="label">Step 5 · Track and learn</p>
         <h2 id="help-track">Track and learn</h2>
-        <p>Open an application in the <a href="#tracker">Tracker</a> to update its status and add notes. What each status means:</p>
-        <ul>
+        <p>Each application moves through the same stages. Choose <strong>Next stage</strong> on its row as it moves on:</p>
+        <ol>
           <li><strong>Draft:</strong> documents made, not yet sent.</li>
-          <li><strong>Waiting:</strong> sent, no reply yet.</li>
-          <li><strong>Closed:</strong> no reply after the number of days in Settings (14 unless you change it). The app does this for you.</li>
-          <li><strong>Passed sift:</strong> they want to take you further, for example a phone screen or a request for more information.</li>
-          <li><strong>Passed sift</strong>, <strong>Interview</strong>, <strong>Rejected</strong>, <strong>Offer</strong> and <strong>Withdrawn:</strong> set these yourself. Once you do, the app stops changing the status automatically.</li>
-        </ul>
+          <li><strong>Applied:</strong> sent, no reply yet.</li>
+          <li><strong>Passed sift:</strong> they want to take you further.</li>
+          <li><strong>Assessment:</strong> a test, task or exercise. If there is none, open the application and choose Interviewing instead.</li>
+          <li><strong>Interviewing:</strong> one or more interviews.</li>
+          <li><strong>Offer:</strong> you have an offer.</li>
+          <li><strong>Accepted:</strong> you said yes.</li>
+        </ol>
+        <p>If it ends early, choose <strong>Rejected</strong> on its row, or open it and choose <strong>Withdrawn</strong>. The app records the stage it ended at, such as "Rejected at Assessment". An application still at Applied with no reply after the number of days in Settings (14 unless you change it) is marked "Rejected at Applied (no reply)" for you.</p>
+        <p>Open an application to correct its status, the stage it ended at, its dates or notes.</p>
         <p>Once you have applied for something, <strong>How it is going</strong> appears at the top of the Tracker. It shows how many applications reach interview and offer, and whether higher scores lead to more interviews. Score bands with fewer than 5 applications are too small to judge, so do not read much into them yet.</p>
       </section>
 
@@ -372,6 +374,7 @@
         <h2 id="help-backup">Keep your data safe</h2>
         <p>Your data lives only in this browser. Clearing site data or resetting the browser deletes it, and there is no copy anywhere else.</p>
         <ul>
+          <li>Some browsers, such as Firefox, ask whether this site may use persistent storage. Choose <strong>Allow</strong>, so the browser does not delete your data when space runs low. The line at the bottom of each page shows whether your data is protected.</li>
           <li>In <a href="#settings">Settings</a>, choose <strong>Export backup</strong> regularly and keep the file somewhere safe. The app reminds you when one is due.</li>
           <li>Safari deletes a site's data after 7 days without a visit. If you use Safari, export at least weekly.</li>
           <li>To move to another browser or computer, export on one and use <strong>Import</strong> on the other. Import is in Settings and at the bottom of the Tracker.</li>
@@ -401,6 +404,6 @@
   <!-- Anonymous visit count (see PRIVACY.md). A plain image, not a script, so
        no outside code runs on this page. Browsers never send the part of the
        address after #, so it cannot reveal which view or application is open. -->
-  <img src="https://YOURCODE.goatcounter.com/count?p=/in-browser-job-search/" alt="" width="1" height="1" hidden>
+  <img src="https://mikem9693.goatcounter.com/count?p=/in-browser-job-search/" alt="" width="1" height="1" hidden>
 </body>
 </html>
