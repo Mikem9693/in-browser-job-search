@@ -24,7 +24,7 @@ Only when you press a button that asks Claude to do something:
 | **Score this role** | Your profile (except your contact details) and the job description. |
 | **Create CV** or **Create cover letter** | Your profile (except your contact details), the job description, and the matches and gaps from scoring. |
 
-# If you include your contact details in your CV, they will be included in your prompt #
+### If you include your contact details in your CV, they will be included in your prompt ###
 
 Your contact details (the "Contact details" profile field) are never sent: the app adds them to your printed documents itself.
 
