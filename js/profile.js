@@ -22,7 +22,7 @@ export const PROFILE_FIELDS = [
   {
     id: 'cv', group: 'about', label: 'Master CV', kind: 'textarea', rows: 14,
     weight: 30, required: true,
-    hint: 'Paste your full CV as text. Include everything: the tailoring step chooses what to use for each role.',
+    hint: 'Paste your full CV as text, without your phone number, email or address: those go in Contact details. Include everything else: the tailoring step chooses what to use for each role.',
   },
   {
     id: 'achievements', group: 'about', label: 'Achievements', kind: 'textarea', rows: 8,

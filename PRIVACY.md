@@ -24,9 +24,7 @@ Only when you press a button that asks Claude to do something:
 | **Score this role** | Your profile (except your contact details) and the job description. |
 | **Create CV** or **Create cover letter** | Your profile (except your contact details), the job description, and the matches and gaps from scoring. |
 
-### If you include your contact details in your CV, they will be included in your prompt ###
-
-Your contact details (the "Contact details" profile field) are never sent: the app adds them to your printed documents itself.
+Your contact details (the "Contact details" profile field) are never sent: the app adds them to your printed documents itself. If your Master CV also includes them, remove them from the CV, or they will be sent with it.
 
 Requests go directly from your browser to `api.anthropic.com` using your own API key. Anthropic's handling of API data is described in its [privacy policy](https://www.anthropic.com/legal/privacy) and [commercial terms](https://www.anthropic.com/legal/commercial-terms).
 
