@@ -148,6 +148,21 @@ main { flex: 1; }
   font-weight: 500;
 }
 
+/* The link back to the portfolio sits beside the app name, apart from
+   the app's own tabs. */
+.brand-group {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+}
+
+.home-link {
+  color: var(--muted);
+  text-decoration: none;
+}
+
+.home-link:hover { color: var(--accent); }
+
 .site-nav {
   display: flex;
   flex-wrap: wrap;

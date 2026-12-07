@@ -1,6 +1,6 @@
 # Privacy
 
-In-browser job search has no server and no accounts. This page explains exactly what is stored, where, and what is sent to whom.
+Application Tracker has no server and no accounts. This page explains exactly what is stored, where, and what is sent to whom.
 
 Last updated: 7 December 2026.
 

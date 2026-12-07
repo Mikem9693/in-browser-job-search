@@ -37,7 +37,7 @@ const isString = (v) => typeof v === 'string';
 // BackupProblem with a message the user can act on.
 export function validateBackup(data) {
   if (!isObject(data) || data.app !== APP_ID) {
-    throw new BackupProblem('This file is not a backup from In-browser job search. Choose a file whose name starts "in-browser-job-search-backup".');
+    throw new BackupProblem('This file is not a backup from Application Tracker. Choose a file whose name starts "in-browser-job-search-backup".');
   }
   if (!SUPPORTED_VERSIONS.includes(data.formatVersion)) {
     throw new BackupProblem(`This backup uses format ${data.formatVersion}, which this version of the app cannot read. Use the latest version of the app.`);
@@ -157,7 +157,7 @@ async function readImportFile(panel, file) {
     try {
       data = JSON.parse(await file.text());
     } catch {
-      throw new BackupProblem('This file is not a backup from In-browser job search, or it is damaged. Choose a .json backup file.');
+      throw new BackupProblem('This file is not a backup from Application Tracker, or it is damaged. Choose a .json backup file.');
     }
     const counts = validateBackup(data);
     panel.status.textContent = '';
