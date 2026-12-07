@@ -9,7 +9,7 @@ import { initBackup, refreshBackupReminder } from './backup.js';
 import { requestPersistence } from './db.js';
 
 const VIEWS = ['profile', 'new-job', 'documents', 'tracker', 'settings', 'help'];
-const DEFAULT_VIEW = 'profile';
+const DEFAULT_VIEW = 'help';
 
 // Views that need to refresh each time they are shown, because another
 // view may have changed what they depend on.
