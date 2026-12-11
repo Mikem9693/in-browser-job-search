@@ -12,7 +12,7 @@ import { parseJsonReply, checkScoreResult } from './parse.js';
 import { getSavedProfile, calculateCompleteness } from './profile.js';
 import { loadSettings } from './settings.js';
 import { el, debounce, setText } from './dom.js';
-import { recordFromScoredJob } from './applications.js';
+import { recordFromScoredJob, saveApplication } from './applications.js';
 import { generateDocument, setDocumentNotice } from './documents.js';
 
 const EMPTY_JOB = { jobDescription: '', link: '', result: null, scoredAt: null };
@@ -154,7 +154,7 @@ function editResultField(field, value) {
 const DOC_NAMES = { cv: 'CV', letter: 'cover letter' };
 
 function setCreateButtonsDisabled(disabled) {
-  document.querySelectorAll('[data-create]').forEach((button) => { button.disabled = disabled; });
+  document.querySelectorAll('[data-create], #save-to-tracker').forEach((button) => { button.disabled = disabled; });
 }
 
 // Creates the application record with the first document, then moves to
@@ -192,7 +192,29 @@ async function createDocuments(types) {
   window.location.hash = `#documents/${record.id}/${made[0]}`;
 }
 
-// Starts a fresh job (used after documents are created).
+// Saves the scored job as a Draft with no documents, for roles worth
+// keeping before deciding to write anything. No call to Claude.
+async function saveToTracker() {
+  if (scoring) return;
+  scoring = true;  // stops a double press saving the job twice
+  setCreateButtonsDisabled(true);
+  const record = recordFromScoredJob(currentJob);
+  try {
+    await saveApplication(record);
+  } catch (error) {
+    console.error(error);
+    setText('create-status', 'Saving failed. Check that your browser allows this site to store data.');
+    return;
+  } finally {
+    scoring = false;
+    setCreateButtonsDisabled(false);
+  }
+  setText('create-status', '');
+  await resetCurrentJob();
+  window.location.hash = `#tracker/${record.id}`;
+}
+
+// Starts a fresh job (used after documents are created or the job is saved).
 export async function resetCurrentJob() {
   currentJob = { ...EMPTY_JOB };
   await deleteItem('settings', 'currentJob');
@@ -238,6 +260,7 @@ export async function initNewJob() {
   document.querySelectorAll('[data-create]').forEach((button) => {
     button.addEventListener('click', () => createDocuments(button.dataset.create.split(' ')));
   });
+  document.getElementById('save-to-tracker').addEventListener('click', saveToTracker);
   document.getElementById('result-company').addEventListener('input', (e) => editResultField('company', e.target.value));
   document.getElementById('result-title').addEventListener('input', (e) => editResultField('jobTitle', e.target.value));
 

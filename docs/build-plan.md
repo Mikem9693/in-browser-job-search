@@ -378,7 +378,7 @@ Topics: what a Content Security Policy blocks; why demo data uses a separate dat
 
 1. **Detailed breakdown (option B):** on-demand, requirement-by-requirement scoring with evidence; the app calculates the percentage from fixed weights, tuned later against interview outcomes.
 2. **Passphrase encryption:** optional, using the browser's built-in Web Crypto; no recovery without a backup.
-3. **Log every scored role:** keep roles scored but not pursued (like the n8n Rejections sheet), hidden from the tracker by default, to check the score is not screening out good roles.
+3. **Log every scored role:** keep roles scored but not pursued (like the n8n Rejections sheet), hidden from the tracker by default, to check the score is not screening out good roles. Partly covered (11 Dec 2026): a **Save to tracker** button on New job saves a scored role as a Draft with no documents. Saving every scored role automatically is still open.
 4. **Regenerate one section** of a CV or letter without redoing the whole document.
 5. **Automatic backup to a file** (Chrome and Edge, File System Access API).
 6. **Word (.docx) export.**
